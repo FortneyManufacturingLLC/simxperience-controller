@@ -1,15 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Generate the GLB asset and viewer manifest for the SimXperience controller reference model.
+"""Generate the GLB assets and viewer manifest for the SimXperience controller variants.
 
 Run from the repository root::
 
     uv run python tools/generate_viewer.py
     python ../hardware-viewer/tools/build_viewer.py viewer.json
 
-Writes ``models/simxperience-controller.glb`` (1 toggleable node) and
-``viewer.json``. The manifest's ``build.outputs`` point the shared
-hardware-viewer builder at ``docs/index.html`` and
-``exports/simxperience-controller-viewer.html``.
+Writes ``models/sx-controller-<variant>.glb`` (variant = accuforce, gseat,
+gbelt; each contains the flange + shell) and ``viewer.json``.
 """
 from __future__ import annotations
 
@@ -36,35 +34,25 @@ from pygltflib import (
     Scene,
 )
 
-from simxperience_controller.body import build_head_instances
-from simxperience_controller.model import NODES
-from simxperience_controller.params import SPEC
+from simxperience_controller.model import build_instances
+from simxperience_controller.params import SPEC, VARIANTS, VARIANT_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
 MANIFEST = ROOT / "viewer.json"
 
-# node -> (material name, linear RGB, metallic, roughness)
-MATERIALS: dict[str, tuple[str, tuple[float, float, float], float, float]] = {
-    "shell": ("sx_controller_black_plastic", (0.040, 0.042, 0.048), 0.08, 0.50),
-}
+# material name, linear RGB, metallic, roughness
+MATERIAL = ("sx_controller_black_plastic", (0.040, 0.042, 0.048), 0.08, 0.50)
 
-EXPLODE: dict[str, float] = {"shell": 0.0}
-
-NODE_CONTROLS: dict[str, tuple[str, str]] = {
-    "shell": (
-        "SimXperience controller - enclosure",
-        "Shell - 290 x 156 x 80 mm body, lid recess + screws, vents, IEC / motor / encoder end, USB / analog face, mounting holes",
-    ),
+VARIANT_LABEL = {
+    "accuforce": "AccuForce V1 / V2 - IEC + motor power + encoder end, hub / analog / primary USB face",
+    "gseat": "GS-5 G-Seat - 4 identical panel ports (10-pin + latch pair) on the connector face, IEC + USB on the end",
+    "gbelt": "G-Belt (AccuMotion) - 2 belt-motor port pairs on the connector face, IEC + rocker switch + USB on the end",
 }
 
 
-def _node_shapes() -> dict[str, list]:
-    """Model-frame bodies for every viewer node."""
-    shapes: dict[str, list] = {name: [] for name in NODES}
-    for inst in build_head_instances(SPEC):
-        shapes[inst.group].append(inst.body)
-    return shapes
+def _variant_shapes(variant: str) -> list:
+    return [inst.body for inst in build_instances(SPEC, variant)]
 
 
 def _tessellate(shapes, linear_mm: float, angular: float):
@@ -102,7 +90,7 @@ def _tessellate(shapes, linear_mm: float, angular: float):
     return pos, nrm.astype(np.float32)
 
 
-def write_glb(path: Path, linear_mm: float, angular: float) -> None:
+def write_glb(path: Path, variant: str, linear_mm: float, angular: float) -> None:
     g = GLTF2()
     blob = bytearray()
 
@@ -116,147 +104,115 @@ def write_glb(path: Path, linear_mm: float, angular: float) -> None:
         )
         return len(g.bufferViews) - 1
 
-    node_shapes = _node_shapes()
-    root_children = []
-    tri_total = 0
-    for node_name in NODES:
-        mat_name, rgb, metallic, roughness = MATERIALS[node_name]
-        pos, nrm = _tessellate(node_shapes[node_name], linear_mm, angular)
-        tri_total += len(pos) // 3
-        pv = add_view(pos.tobytes(), 34962)
-        nv = add_view(nrm.tobytes(), 34962)
-        g.accessors.append(
-            Accessor(
-                bufferView=pv,
-                componentType=5126,
-                count=len(pos),
-                type="VEC3",
-                min=[float(v) for v in pos.min(axis=0)],
-                max=[float(v) for v in pos.max(axis=0)],
-            )
+    pos, nrm = _tessellate(_variant_shapes(variant), linear_mm, angular)
+    tri_total = len(pos) // 3
+    pv = add_view(pos.tobytes(), 34962)
+    nv = add_view(nrm.tobytes(), 34962)
+    g.accessors.append(
+        Accessor(
+            bufferView=pv,
+            componentType=5126,
+            count=len(pos),
+            type="VEC3",
+            min=[float(v) for v in pos.min(axis=0)],
+            max=[float(v) for v in pos.max(axis=0)],
         )
-        g.accessors.append(
-            Accessor(bufferView=nv, componentType=5126, count=len(nrm), type="VEC3")
+    )
+    g.accessors.append(Accessor(bufferView=nv, componentType=5126, count=len(nrm), type="VEC3"))
+    mat_name, rgb, metallic, roughness = MATERIAL
+    g.materials.append(
+        Material(
+            name=f"{mat_name}_{variant}",
+            pbrMetallicRoughness=PbrMetallicRoughness(
+                baseColorFactor=[rgb[0], rgb[1], rgb[2], 1.0],
+                metallicFactor=metallic,
+                roughnessFactor=roughness,
+            ),
+            doubleSided=True,
         )
-        g.materials.append(
-            Material(
-                name=mat_name,
-                pbrMetallicRoughness=PbrMetallicRoughness(
-                    baseColorFactor=[rgb[0], rgb[1], rgb[2], 1.0],
-                    metallicFactor=metallic,
-                    roughnessFactor=roughness,
-                ),
-                doubleSided=True,
-            )
+    )
+    g.meshes.append(
+        Mesh(
+            name=f"{variant}_mesh",
+            primitives=[
+                Primitive(
+                    attributes=Attributes(POSITION=len(g.accessors) - 2, NORMAL=len(g.accessors) - 1),
+                    material=len(g.materials) - 1,
+                    mode=4,
+                )
+            ],
         )
-        g.meshes.append(
-            Mesh(
-                name=f"{node_name}_mesh",
-                primitives=[
-                    Primitive(
-                        attributes=Attributes(
-                            POSITION=len(g.accessors) - 2, NORMAL=len(g.accessors) - 1
-                        ),
-                        material=len(g.materials) - 1,
-                        mode=4,
-                    )
-                ],
-            )
-        )
-        g.nodes.append(Node(name=node_name, mesh=len(g.meshes) - 1))
-        root_children.append(len(g.nodes) - 1)
-
+    )
+    g.nodes.append(Node(name=variant, mesh=len(g.meshes) - 1))
     root_index = len(g.nodes)
     g.nodes.append(
         Node(
-            name="simxperience_controller",
-            children=root_children,
-            extras={"product": "SimXperience Controller", "layout": "simxperience-controller"},
+            name=f"simxperience_controller_{variant}",
+            children=[0],
+            extras={"product": VARIANT_NAMES[variant], "layout": "simxperience-controller"},
         )
     )
-    g.scenes.append(Scene(name="simxperience_controller", nodes=[root_index]))
+    g.scenes.append(Scene(name=f"simxperience_controller_{variant}", nodes=[root_index]))
     g.scene = 0
     g.assets = [Asset(version="2.0", generator="simxperience-controller tools/generate_viewer.py")]
     g.buffers = [Buffer(byteLength=len(blob))]
     g.set_binary_blob(bytes(blob))
     path.parent.mkdir(parents=True, exist_ok=True)
     g.save_binary(str(path))
-    print(
-        f"wrote {path.relative_to(ROOT)} ({len(blob) / 1e6:.2f} MB, "
-        f"{tri_total} triangles, {len(root_children)} nodes)"
-    )
+    print(f"wrote {path.relative_to(ROOT)} ({len(blob) / 1e6:.2f} MB, {tri_total} triangles)")
 
 
 def _manifest() -> dict:
-    controls: list[dict] = []
-    for node in NODES:
-        section, label = NODE_CONTROLS[node]
-        controls.append(
-            {
-                "id": f"show_{node}",
-                "type": "checkbox",
-                "label": label,
-                "section": section,
-                "default": True,
-            }
-        )
-
+    controls = [
+        {
+            "id": f"show_{v}",
+            "type": "checkbox",
+            "label": f"{VARIANT_NAMES[v]} - {VARIANT_LABEL[v]}",
+            "section": "SimXperience controller - variants",
+            "default": (v == "accuforce"),
+        }
+        for v in VARIANTS
+    ]
     layers = [
         {
-            "id": f"{node}_simxperience_controller",
-            "glb": "models/simxperience-controller.glb",
-            "node": node,
-            "when": {f"show_{node}": True},
-            "explode": EXPLODE[node],
+            "id": f"{v}_simxperience_controller",
+            "glb": f"models/sx-controller-{v}.glb",
+            "node": v,
+            "when": {f"show_{v}": True},
+            "explode": 0.0,
         }
-        for node in NODES
+        for v in VARIANTS
     ]
 
-    def preset(pid: str, label: str, description: str, view: str = "iso") -> dict:
+    def preset(pid: str, label: str, description: str, variant: str, view: str = "iso") -> dict:
         return {
             "id": pid,
             "label": label,
             "description": description,
             "view": view,
-            "controls": {f"show_{node}": True for node in NODES},
+            "controls": {f"show_{v}": (v == variant) for v in VARIANTS},
         }
 
     presets = [
-        preset(
-            "sx-controller-complete",
-            "Controller - complete (3/4 view)",
-            "The classic SimXperience controller box: 290 x 156 x 80 mm (11.4 x 6.2 x 3.1 in).",
-        ),
-        preset(
-            "sx-controller-face",
-            "Connector face - USB, analog, vents",
-            "The -Y long face: hub USB, pedals/analog header, primary USB, accessory jacks and 7 vent slots.",
-            "front",
-        ),
-        preset(
-            "sx-controller-end",
-            "End face - IEC, motor power, encoder",
-            "The -X end face: IEC C14 inlet, motor power header to the AccuForce base unit, encoder jack.",
-            "end",
-        ),
-        preset(
-            "sx-controller-top",
-            "Top - lid and vent slots",
-            "The lid recess, 6 lid screws and the graduated top vent slots.",
-            "top",
-        ),
-        preset(
-            "sx-controller-bottom",
-            "Bottom - mounting holes",
-            "Four mounting holes at 10.75 x 4.0 in on centre, 8 base-plate screws and the centre hole.",
-            "bottom",
-        ),
-        preset(
-            "sx-controller-back",
-            "Back face",
-            "The plain +Y long face.",
-            "back",
-        ),
+        preset("accuforce-complete", "AccuForce - complete (3/4 view)",
+               "AccuForce V1/V2: IEC + motor power + encoder end, hub / analog / primary USB face, on the mounting flange.", "accuforce"),
+        preset("accuforce-end", "AccuForce - IEC / motor / encoder end",
+               "The -X end face of the AccuForce variant.", "accuforce", "end"),
+        preset("accuforce-face", "AccuForce - USB / analog face",
+               "The -Y connector face of the AccuForce variant: hub USB, pedals/analog header, primary USB, accessory jacks.", "accuforce", "front"),
+        preset("gseat-complete", "GS-5 G-Seat - complete (3/4 view)",
+               "GS-5 G-Seat variant: 4 identical panel ports (10-pin + latch pair) on the connector face, IEC + USB on the end.", "gseat"),
+        preset("gseat-face", "GS-5 G-Seat - panel-port face",
+               "The -Y face of the GS-5 variant: 4 interchangeable panel ports.", "gseat", "front"),
+        preset("gseat-end", "GS-5 G-Seat - IEC / USB end",
+               "The -X end face of the GS-5 variant.", "gseat", "end"),
+        preset("gbelt-complete", "G-Belt (AccuMotion) - complete (3/4 view)",
+               "G-Belt variant: 2 belt-motor port pairs on the connector face, IEC + rocker switch + USB on the end.", "gbelt"),
+        preset("gbelt-face", "G-Belt - motor-pair face",
+               "The -Y face of the G-Belt variant: two belt-motor port pairs (black 10-pin + white latch connector).", "gbelt", "front"),
+        preset("gbelt-end", "G-Belt - IEC / switch / USB end",
+               "The -X end face of the G-Belt variant: IEC inlet, rocker power switch, USB-B.", "gbelt", "end"),
+        preset("bottom", "Bottom - mounting flange", "Underside: mounting flange, 6 grommet holes (10.75 x 4.0 in on centre + 2 mid), corner keyhole slots, 8 plate screws, centre hole.", "accuforce", "bottom"),
     ]
 
     return {
@@ -268,32 +224,35 @@ def _manifest() -> dict:
             "heading_html": "SimXperience <span>Controller</span>",
             "lead_html": (
                 "Open reference model of the <strong>SimXperience controller box</strong> "
-                "&mdash; the enclosure used across the AccuForce (V1/V2), GS-5 G-Seat, "
-                "G-Belt (AccuMotion) and Stage series. The 290 &times; 156 &times; 80 mm "
-                "(11.4 &times; 6.2 &times; 3.1 in) envelope and the four 10.75 &times; 4.0 in "
-                "on-centre mounting holes follow SimXperience's published line drawings; the "
-                "lid, vents, seams and connector layouts are reconstructed from those drawings "
-                "&mdash; a planning reference, <strong>not for fabrication</strong>."
+                "&mdash; the enclosure used across the AccuForce (V1/V2), GS-5 G-Seat and "
+                "G-Belt (AccuMotion) controllers. The 290 &times; 156 &times; 80 mm enclosure "
+                "(11.4 &times; 6.2 &times; 3.1 in) sits on a 300 &times; 162 &times; 5 mm "
+                "mounting flange with 6 grommet holes (10.75 &times; 4.0 in mounting pattern on "
+                "centre). Three connector variants are included: <strong>AccuForce</strong>, "
+                "<strong>GS-5 G-Seat</strong> and <strong>G-Belt</strong>. The envelope, mounting "
+                "pattern and AccuForce port layout follow SimXperience's published drawings; the "
+                "GS-5 / G-Belt face layouts are reconstructed from SimXperience's quick start "
+                "guides and owner reports &mdash; a planning reference, <strong>not for fabrication</strong>."
             ),
             "specs": [
-                {"label": "Envelope", "value": "290 &times; 156 &times; 80 mm (11.4 &times; 6.2 &times; 3.1 in)"},
-                {"label": "Mounting holes", "value": "10.75 &times; 4.0 in on centre"},
-                {"label": "Connector face", "value": "2 &times; USB-B &middot; analog header &middot; 3 jacks"},
-                {"label": "End face", "value": "IEC C14 &middot; motor power &middot; encoder"},
+                {"label": "Enclosure", "value": "290 &times; 156 &times; 80 mm (11.4 &times; 6.2 &times; 3.1 in)"},
+                {"label": "Mounting flange", "value": "300 &times; 162 &times; 5 mm &middot; 10.75 &times; 4.0 in pattern"},
+                {"label": "Variants", "value": "AccuForce &middot; GS-5 G-Seat &middot; G-Belt"},
+                {"label": "AccuForce face", "value": "2 &times; USB-B &middot; analog header &middot; 3 jacks"},
             ],
             "hints": [
                 "Drag to orbit",
                 "Scroll to zoom",
-                "Pick a preset for the faces",
+                "Pick a variant or a face preset",
             ],
             "mark_html": "FortneyMFG <span class=\"sep\">/</span> SimXperience Controller",
             "note_html": (
                 "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or "
-                "endorsed by SimXperience. The 290 &times; 156 &times; 80 mm envelope and the 10.75 &times; 4.0 in "
-                "mounting pattern are SimXperience's published numbers (Controller Plug Descriptions and "
-                "Dimensions; Controller Mounting Flange Dimensions). Vent slot lengths, lid details and the "
-                "unlabelled accessory jacks are this repository's reconstruction from those drawings &mdash; "
-                "verify before cutting metal. Datums live in <code>simxperience_controller.fit</code>; see "
+                "endorsed by SimXperience. The 290 &times; 156 &times; 80 mm enclosure, the mounting flange "
+                "and the 10.75 &times; 4.0 in hole pattern are SimXperience's published drawings; the AccuForce "
+                "port layout is from the plug drawing. The GS-5 and G-Belt connector layouts, vent slot "
+                "dimensions and lid details are this repository's reconstruction &mdash; verify before cutting "
+                "metal. Datums live in <code>simxperience_controller.fit</code>; see "
                 "<code>docs/PRODUCT_RESEARCH.md</code>."
             ),
             "count_noun": "bodies visible",
@@ -326,7 +285,8 @@ def main() -> int:
     parser.add_argument("--linear", type=float, default=0.3, help="linear tessellation tolerance (mm)")
     parser.add_argument("--angular", type=float, default=0.4, help="angular tolerance (rad)")
     args = parser.parse_args()
-    write_glb(MODELS / "simxperience-controller.glb", args.linear, args.angular)
+    for variant in VARIANTS:
+        write_glb(MODELS / f"sx-controller-{variant}.glb", variant, args.linear, args.angular)
     MANIFEST.write_text(json.dumps(_manifest(), indent=2) + "\n", encoding="utf-8")
     print(f"wrote {MANIFEST.relative_to(ROOT)}")
     return 0

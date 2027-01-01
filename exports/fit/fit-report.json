@@ -1,148 +1,648 @@
 {
   "case": "simxperience-controller",
-  "checks": [
-    {
-      "detail": "bbox 290.00 x 156.00 x 80.00 mm (drawing 11.4 x 6.2 x 3.1 in = 290 x 156 x 80 mm)",
-      "name": "overall_envelope",
-      "ok": true
-    },
-    {
-      "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre; probes: (-136.53,-50.80): out/out/in/out/in; (136.53,-50.80): out/out/in/out/in; (-136.53,50.80): out/out/in/out/in; (136.53,50.80): out/out/in/out/in",
-      "name": "mount_holes_10.75x4.0in",
-      "ok": true
-    },
-    {
-      "detail": "8 screw holes at (+-4.25, +-2.25) in and (+-0.375, +-2.25) in + centre hole",
-      "name": "base_plate_screws",
-      "ok": true
-    },
-    {
-      "detail": "recess at z>79.2: centre out, below in, rim in",
-      "name": "lid_recess",
-      "ok": true
-    },
-    {
-      "detail": "usb28@-106=out; usb28@-36=out; analog=out; acc_rect=out; acc_round=out; wall_between=in; wall_above_ports=in",
-      "name": "connector_face_openings",
-      "ok": true
-    },
-    {
-      "detail": "side_vent=out; side_rib=in; top_vent=out; top_web=in",
-      "name": "vent_slots",
-      "ok": true
-    },
-    {
-      "detail": "iec_cavity=out; iec_wall=in; motor_cavity=out; motor_wall=in; encoder=out; encoder_wall=in",
-      "name": "iec_motor_encoder_face",
-      "ok": true
-    }
-  ],
-  "datums_mm": {
-    "connector_face": "Y = -78 (USB-B x2, analog header, accessory jacks, 7 side vents)",
-    "envelope_in": [
-      11.4,
-      6.2,
-      3.1
-    ],
-    "envelope_mm": [
-      290.0,
-      156.0,
-      80.0
-    ],
-    "frame": "X length (-145..145), Y width (-78..78), Z up (0..80); mm",
-    "iec_end_face": "X = -145 (IEC C14 inlet, motor power header, encoder jack)",
-    "lid_screws": [
-      [
-        -139.0,
-        -72.0
+  "ok": true,
+  "variants": {
+    "accuforce": {
+      "case": "simxperience-controller",
+      "checks": [
+        {
+          "detail": "shell bbox 290.00 x 156.00 x 80.00 mm, z -0.00..80.00 (drawing 11.4 x 6.2 x 3.1 in = 290 x 156 x 80 mm)",
+          "name": "enclosure_envelope",
+          "ok": true
+        },
+        {
+          "detail": "flange bbox 300.00 x 162.00 x 5.00 mm, z -5.00..0.00 (flange under the enclosure, protruding past the 290 x 156 shell)",
+          "name": "mounting_flange_envelope",
+          "ok": true
+        },
+        {
+          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre; probes: (-136.53,-50.80):out/in/out/in; (136.53,-50.80):out/in/out/in; (-136.53,50.80):out/in/out/in; (136.53,50.80):out/in/out/in",
+          "name": "mount_holes_10.75x4.0in",
+          "ok": true
+        },
+        {
+          "detail": "2 mid grommets at (0, +-50.8); 4 corner keyhole slots; 8 plate screws at (+-4.25, +-2.25) in and (+-0.375, +-2.25) in; centre hole",
+          "name": "flange_grommets_slots_screws",
+          "ok": true
+        },
+        {
+          "detail": "recess at z>79.2: centre out, below in, rim in",
+          "name": "lid_recess",
+          "ok": true
+        },
+        {
+          "detail": "[accuforce] usb@-106=out; usb@-36=out; analog=out; acc_rect=out; acc_round=out; wall_between=in",
+          "name": "connector_face_openings",
+          "ok": true
+        },
+        {
+          "detail": "side_vent=out; side_rib=in; top_vent=out; top_web=in",
+          "name": "vent_slots",
+          "ok": true
+        },
+        {
+          "detail": "[accuforce] iec_cavity=out; iec_wall=in; motor_cavity=out; motor_wall=in; encoder=out; encoder_wall=in",
+          "name": "iec_end_face_openings",
+          "ok": true
+        }
       ],
-      [
-        139.0,
-        -72.0
-      ],
-      [
-        -139.0,
-        72.0
-      ],
-      [
-        139.0,
-        72.0
-      ],
-      [
-        0.0,
-        -73.5
-      ],
-      [
-        0.0,
-        73.5
-      ]
-    ],
-    "mount_holes_in": {
-      "note": "on centre, 4 holes",
-      "pitch": [
-        10.75,
-        4.0
-      ]
-    }
-  },
-  "envelopes_mm": {
-    "connector_face_y": -78.0,
-    "iec_end_face_x": -145.0,
-    "mount_holes": {
-      "centres_xy_mm": [
-        [
-          -136.525,
-          -50.8
+      "datums_mm": {
+        "connector_face": "Y = -78",
+        "enclosure_in": [
+          11.4,
+          6.2,
+          3.1
         ],
-        [
-          136.525,
-          -50.8
+        "enclosure_mm": [
+          290.0,
+          156.0,
+          80.0
         ],
-        [
-          -136.525,
-          50.8
+        "flange_mm": [
+          300.0,
+          162.0,
+          5.0
         ],
-        [
-          136.525,
-          50.8
+        "frame": "X length (-145..145), Y width (-78..78), Z up; enclosure z 0..80, flange z -5..0; mm",
+        "iec_end_face": "X = -145",
+        "lid_screws": [
+          [
+            -139.0,
+            -72.0
+          ],
+          [
+            139.0,
+            -72.0
+          ],
+          [
+            -139.0,
+            72.0
+          ],
+          [
+            139.0,
+            72.0
+          ],
+          [
+            0.0,
+            -73.5
+          ],
+          [
+            0.0,
+            73.5
+          ]
+        ],
+        "mount_holes_in": {
+          "note": "4 corner grommets on centre + 2 mid grommets",
+          "pitch": [
+            10.75,
+            4.0
+          ]
+        },
+        "overall_with_flange_mm": [
+          300.0,
+          162.0,
+          85.0
         ]
-      ],
-      "counterbore_depth_mm": 1.8,
-      "counterbore_dia_mm": 11.0,
-      "hole_dia_mm": 5.0,
-      "pitch_in": [
-        10.75,
-        4.0
-      ],
-      "pitch_mm": [
-        273.05,
-        101.6
-      ]
+      },
+      "envelopes_mm": {
+        "connector_face_y": -78.0,
+        "enclosure": {
+          "max": [
+            145.0,
+            78.0,
+            80.0
+          ],
+          "min": [
+            -145.0,
+            -78.0,
+            0.0
+          ]
+        },
+        "iec_end_face_x": -145.0,
+        "mount_holes": {
+          "centres_xy_mm": [
+            [
+              -136.525,
+              -50.8
+            ],
+            [
+              136.525,
+              -50.8
+            ],
+            [
+              -136.525,
+              50.8
+            ],
+            [
+              136.525,
+              50.8
+            ]
+          ],
+          "grommet_centres_xy_mm": [
+            [
+              -136.525,
+              -50.8
+            ],
+            [
+              136.525,
+              -50.8
+            ],
+            [
+              -136.525,
+              50.8
+            ],
+            [
+              136.525,
+              50.8
+            ],
+            [
+              0.0,
+              -50.8
+            ],
+            [
+              0.0,
+              50.8
+            ]
+          ],
+          "grommet_counterbore_depth_mm": 1.2,
+          "grommet_counterbore_dia_mm": 16.0,
+          "grommet_hole_dia_mm": 10.0,
+          "pitch_in": [
+            10.75,
+            4.0
+          ],
+          "pitch_mm": [
+            273.05,
+            101.6
+          ]
+        },
+        "mounting_flange": {
+          "max": [
+            150.0,
+            81.0,
+            0.0
+          ],
+          "min": [
+            -150.0,
+            -81.0,
+            -5.0
+          ]
+        },
+        "overall": {
+          "max": [
+            150.0,
+            81.0,
+            80.0
+          ],
+          "min": [
+            -150.0,
+            -81.0,
+            -5.0
+          ]
+        },
+        "top_lid_recess": {
+          "max": [
+            136.0,
+            69.0,
+            80.0
+          ],
+          "min": [
+            -136.0,
+            -69.0,
+            79.2
+          ]
+        }
+      },
+      "ok": true,
+      "variant": "accuforce"
     },
-    "overall": {
-      "max": [
-        145.0,
-        78.0,
-        80.0
+    "gbelt": {
+      "case": "simxperience-controller",
+      "checks": [
+        {
+          "detail": "shell bbox 290.00 x 156.00 x 80.00 mm, z -0.00..80.00 (drawing 11.4 x 6.2 x 3.1 in = 290 x 156 x 80 mm)",
+          "name": "enclosure_envelope",
+          "ok": true
+        },
+        {
+          "detail": "flange bbox 300.00 x 162.00 x 5.00 mm, z -5.00..0.00 (flange under the enclosure, protruding past the 290 x 156 shell)",
+          "name": "mounting_flange_envelope",
+          "ok": true
+        },
+        {
+          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre; probes: (-136.53,-50.80):out/in/out/in; (136.53,-50.80):out/in/out/in; (-136.53,50.80):out/in/out/in; (136.53,50.80):out/in/out/in",
+          "name": "mount_holes_10.75x4.0in",
+          "ok": true
+        },
+        {
+          "detail": "2 mid grommets at (0, +-50.8); 4 corner keyhole slots; 8 plate screws at (+-4.25, +-2.25) in and (+-0.375, +-2.25) in; centre hole",
+          "name": "flange_grommets_slots_screws",
+          "ok": true
+        },
+        {
+          "detail": "recess at z>79.2: centre out, below in, rim in",
+          "name": "lid_recess",
+          "ok": true
+        },
+        {
+          "detail": "[gbelt] 10pin@-88=out; big@-88=out; 10pin@-8=out; big@-8=out; wall_above=in; wall_between=in",
+          "name": "connector_face_openings",
+          "ok": true
+        },
+        {
+          "detail": "side_vent=out; side_rib=in; top_vent=out; top_web=in",
+          "name": "vent_slots",
+          "ok": true
+        },
+        {
+          "detail": "[gbelt] iec_cavity=out; iec_wall=in; rocker=out; rocker_wall=in; usb=out",
+          "name": "iec_end_face_openings",
+          "ok": true
+        }
       ],
-      "min": [
-        -145.0,
-        -78.0,
-        0.0
-      ]
+      "datums_mm": {
+        "connector_face": "Y = -78",
+        "enclosure_in": [
+          11.4,
+          6.2,
+          3.1
+        ],
+        "enclosure_mm": [
+          290.0,
+          156.0,
+          80.0
+        ],
+        "flange_mm": [
+          300.0,
+          162.0,
+          5.0
+        ],
+        "frame": "X length (-145..145), Y width (-78..78), Z up; enclosure z 0..80, flange z -5..0; mm",
+        "iec_end_face": "X = -145",
+        "lid_screws": [
+          [
+            -139.0,
+            -72.0
+          ],
+          [
+            139.0,
+            -72.0
+          ],
+          [
+            -139.0,
+            72.0
+          ],
+          [
+            139.0,
+            72.0
+          ],
+          [
+            0.0,
+            -73.5
+          ],
+          [
+            0.0,
+            73.5
+          ]
+        ],
+        "mount_holes_in": {
+          "note": "4 corner grommets on centre + 2 mid grommets",
+          "pitch": [
+            10.75,
+            4.0
+          ]
+        },
+        "overall_with_flange_mm": [
+          300.0,
+          162.0,
+          85.0
+        ]
+      },
+      "envelopes_mm": {
+        "connector_face_y": -78.0,
+        "enclosure": {
+          "max": [
+            145.0,
+            78.0,
+            80.0
+          ],
+          "min": [
+            -145.0,
+            -78.0,
+            0.0
+          ]
+        },
+        "iec_end_face_x": -145.0,
+        "mount_holes": {
+          "centres_xy_mm": [
+            [
+              -136.525,
+              -50.8
+            ],
+            [
+              136.525,
+              -50.8
+            ],
+            [
+              -136.525,
+              50.8
+            ],
+            [
+              136.525,
+              50.8
+            ]
+          ],
+          "grommet_centres_xy_mm": [
+            [
+              -136.525,
+              -50.8
+            ],
+            [
+              136.525,
+              -50.8
+            ],
+            [
+              -136.525,
+              50.8
+            ],
+            [
+              136.525,
+              50.8
+            ],
+            [
+              0.0,
+              -50.8
+            ],
+            [
+              0.0,
+              50.8
+            ]
+          ],
+          "grommet_counterbore_depth_mm": 1.2,
+          "grommet_counterbore_dia_mm": 16.0,
+          "grommet_hole_dia_mm": 10.0,
+          "pitch_in": [
+            10.75,
+            4.0
+          ],
+          "pitch_mm": [
+            273.05,
+            101.6
+          ]
+        },
+        "mounting_flange": {
+          "max": [
+            150.0,
+            81.0,
+            0.0
+          ],
+          "min": [
+            -150.0,
+            -81.0,
+            -5.0
+          ]
+        },
+        "overall": {
+          "max": [
+            150.0,
+            81.0,
+            80.0
+          ],
+          "min": [
+            -150.0,
+            -81.0,
+            -5.0
+          ]
+        },
+        "top_lid_recess": {
+          "max": [
+            136.0,
+            69.0,
+            80.0
+          ],
+          "min": [
+            -136.0,
+            -69.0,
+            79.2
+          ]
+        }
+      },
+      "ok": true,
+      "variant": "gbelt"
     },
-    "top_lid_recess": {
-      "max": [
-        136.0,
-        69.0,
-        80.0
+    "gseat": {
+      "case": "simxperience-controller",
+      "checks": [
+        {
+          "detail": "shell bbox 290.00 x 156.00 x 80.00 mm, z -0.00..80.00 (drawing 11.4 x 6.2 x 3.1 in = 290 x 156 x 80 mm)",
+          "name": "enclosure_envelope",
+          "ok": true
+        },
+        {
+          "detail": "flange bbox 300.00 x 162.00 x 5.00 mm, z -5.00..0.00 (flange under the enclosure, protruding past the 290 x 156 shell)",
+          "name": "mounting_flange_envelope",
+          "ok": true
+        },
+        {
+          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre; probes: (-136.53,-50.80):out/in/out/in; (136.53,-50.80):out/in/out/in; (-136.53,50.80):out/in/out/in; (136.53,50.80):out/in/out/in",
+          "name": "mount_holes_10.75x4.0in",
+          "ok": true
+        },
+        {
+          "detail": "2 mid grommets at (0, +-50.8); 4 corner keyhole slots; 8 plate screws at (+-4.25, +-2.25) in and (+-0.375, +-2.25) in; centre hole",
+          "name": "flange_grommets_slots_screws",
+          "ok": true
+        },
+        {
+          "detail": "recess at z>79.2: centre out, below in, rim in",
+          "name": "lid_recess",
+          "ok": true
+        },
+        {
+          "detail": "[gseat] 10pin@-112=out; big@-112=out; 10pin@-72=out; big@-72=out; 10pin@-32=out; big@-32=out; 10pin@8=out; big@8=out; wall_above=in; wall_between=in",
+          "name": "connector_face_openings",
+          "ok": true
+        },
+        {
+          "detail": "side_vent=out; side_rib=in; top_vent=out; top_web=in",
+          "name": "vent_slots",
+          "ok": true
+        },
+        {
+          "detail": "[gseat] iec_cavity=out; iec_wall=in; usb=out; usb_wall=in",
+          "name": "iec_end_face_openings",
+          "ok": true
+        }
       ],
-      "min": [
-        -136.0,
-        -69.0,
-        79.2
-      ]
+      "datums_mm": {
+        "connector_face": "Y = -78",
+        "enclosure_in": [
+          11.4,
+          6.2,
+          3.1
+        ],
+        "enclosure_mm": [
+          290.0,
+          156.0,
+          80.0
+        ],
+        "flange_mm": [
+          300.0,
+          162.0,
+          5.0
+        ],
+        "frame": "X length (-145..145), Y width (-78..78), Z up; enclosure z 0..80, flange z -5..0; mm",
+        "iec_end_face": "X = -145",
+        "lid_screws": [
+          [
+            -139.0,
+            -72.0
+          ],
+          [
+            139.0,
+            -72.0
+          ],
+          [
+            -139.0,
+            72.0
+          ],
+          [
+            139.0,
+            72.0
+          ],
+          [
+            0.0,
+            -73.5
+          ],
+          [
+            0.0,
+            73.5
+          ]
+        ],
+        "mount_holes_in": {
+          "note": "4 corner grommets on centre + 2 mid grommets",
+          "pitch": [
+            10.75,
+            4.0
+          ]
+        },
+        "overall_with_flange_mm": [
+          300.0,
+          162.0,
+          85.0
+        ]
+      },
+      "envelopes_mm": {
+        "connector_face_y": -78.0,
+        "enclosure": {
+          "max": [
+            145.0,
+            78.0,
+            80.0
+          ],
+          "min": [
+            -145.0,
+            -78.0,
+            0.0
+          ]
+        },
+        "iec_end_face_x": -145.0,
+        "mount_holes": {
+          "centres_xy_mm": [
+            [
+              -136.525,
+              -50.8
+            ],
+            [
+              136.525,
+              -50.8
+            ],
+            [
+              -136.525,
+              50.8
+            ],
+            [
+              136.525,
+              50.8
+            ]
+          ],
+          "grommet_centres_xy_mm": [
+            [
+              -136.525,
+              -50.8
+            ],
+            [
+              136.525,
+              -50.8
+            ],
+            [
+              -136.525,
+              50.8
+            ],
+            [
+              136.525,
+              50.8
+            ],
+            [
+              0.0,
+              -50.8
+            ],
+            [
+              0.0,
+              50.8
+            ]
+          ],
+          "grommet_counterbore_depth_mm": 1.2,
+          "grommet_counterbore_dia_mm": 16.0,
+          "grommet_hole_dia_mm": 10.0,
+          "pitch_in": [
+            10.75,
+            4.0
+          ],
+          "pitch_mm": [
+            273.05,
+            101.6
+          ]
+        },
+        "mounting_flange": {
+          "max": [
+            150.0,
+            81.0,
+            0.0
+          ],
+          "min": [
+            -150.0,
+            -81.0,
+            -5.0
+          ]
+        },
+        "overall": {
+          "max": [
+            150.0,
+            81.0,
+            80.0
+          ],
+          "min": [
+            -150.0,
+            -81.0,
+            -5.0
+          ]
+        },
+        "top_lid_recess": {
+          "max": [
+            136.0,
+            69.0,
+            80.0
+          ],
+          "min": [
+            -136.0,
+            -69.0,
+            79.2
+          ]
+        }
+      },
+      "ok": true,
+      "variant": "gseat"
     }
-  },
-  "ok": true
+  }
 }

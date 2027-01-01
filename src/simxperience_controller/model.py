@@ -4,39 +4,44 @@ from __future__ import annotations
 
 from build123d import Compound
 
-from .body import HEAD_NODES, build_head_assembly, build_head_instances
+from .body import HEAD_NODES, build_head_assembly, build_head_instances, build_flange, build_shell, part_key
 from .geom import AssemblyInstance
-from .params import SPEC, ControllerSpec
+from .params import SPEC, VARIANTS, ControllerSpec
 
 NODES: tuple[str, ...] = HEAD_NODES
 NODE_ORDER: tuple[str, ...] = NODES
 
 PART_NAMES: dict[str, str] = {
-    "shell": "SimXperience controller enclosure: 290 x 156 x 80 mm, lid, vents, "
-    "IEC / motor / encoder end, USB / analog face, 10.75 x 4.0 in mounting holes",
+    "flange": "Mounting flange / base plate 300 x 162 x 5 mm: 6 grommet holes (10.75 x 4.0 in "
+    "on centre + 2 mid), corner keyhole slots, 8 base-plate screws, centre hole",
+    **{
+        part_key(v): f"SimXperience controller enclosure shell ({v}) - 290 x 156 x 80 mm, lid, vents, "
+        f"{v} connector face"
+        for v in VARIANTS
+    },
 }
 
 
-def part_display_name(part_key: str) -> str:
+def part_display_name(part_key_name: str) -> str:
     """Human name for a BOM part key."""
-    return PART_NAMES.get(part_key, part_key)
+    return PART_NAMES.get(part_key_name, part_key_name)
 
 
-def build_instances(spec: ControllerSpec = SPEC) -> list[AssemblyInstance]:
-    """Every controller body in the model frame, grouped by viewer/export node."""
-    return build_head_instances(spec)
+def build_instances(spec: ControllerSpec = SPEC, variant: str = "accuforce") -> list[AssemblyInstance]:
+    """Flange + variant shell in the model frame, grouped by viewer/export node."""
+    return build_head_instances(spec, variant)
 
 
-def build_assembly(spec: ControllerSpec = SPEC) -> Compound:
-    """The complete controller reference model as one compound."""
-    return build_head_assembly(spec)
+def build_assembly(spec: ControllerSpec = SPEC, variant: str = "accuforce") -> Compound:
+    """The complete variant assembly (flange + shell) as one compound."""
+    return build_head_assembly(spec, variant)
 
 
 def build_unique_parts(spec: ControllerSpec = SPEC) -> dict[str, object]:
-    """One representative body per unique part key."""
-    parts: dict[str, object] = {}
-    for inst in build_head_instances(spec):
-        parts.setdefault(inst.part_key, inst.body)
+    """One representative body per unique part key across all variants."""
+    parts: dict[str, object] = {"flange": build_flange(spec)}
+    for v in VARIANTS:
+        parts[part_key(v)] = build_shell(spec, v)
     return parts
 
 
@@ -57,9 +62,9 @@ def bom_from_instances(instances: list[AssemblyInstance]) -> list[dict]:
     return [rows[key] for key in sorted(rows)]
 
 
-def bom(spec: ControllerSpec = SPEC) -> list[dict]:
-    """Full BOM of the controller reference model."""
-    return bom_from_instances(build_head_instances(spec))
+def bom(spec: ControllerSpec = SPEC, variant: str = "accuforce") -> list[dict]:
+    """Full BOM of one variant assembly."""
+    return bom_from_instances(build_head_instances(spec, variant))
 
 
 __all__ = [
