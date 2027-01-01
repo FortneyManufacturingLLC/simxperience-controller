@@ -74,18 +74,24 @@ the 290 mm overall length. Modelled as:
 - body: 258 x 156 mm, z 10..80, R12.5 corners;
 - flange band: z 0..10, plan = body rounded rect + 45 deg ears to x = +-145
   (tip half-width 54.7 mm, R2 tip corners), 1 mm chamfer on the bottom edge;
-- 4 mounting holes O5.0 through the ears at (+-136.525, +-50.8);
-- 6 grommets O10 through with O16 x 1.2 counterbore from below at
+- 4 mounting holes O4.76 (3/16 in, scaled from the drawn circle) through the
+  ears at (+-136.525, +-50.8);
+- 6 grommets O10 through with O17 x 1.2 counterbore from below at
   (+-116.46, +-65.66) and (0, +-65.66); the 4 corner ones get a 3 x 12 mm
   notch at 45 deg toward the corner;
-- 8 plate screws O2.2 with O6.35 x 1.2 counterbore at (+-107.95, +-57.15) and
+- 8 plate screws, **dimensioned O0.086 in I.D. / O0.250 in O.D.**, 8 places:
+  O2.184 mm holes with O6.35 x 1.2 counterbores at (+-107.95, +-57.15) and
   (+-9.525, +-57.15);
-- centre hole O4.5 with O8 x 1.2 counterbore.
+- centre hole O4.4 with O7.0 x 1.2 counterbore (scaled from the drawn O4.37 /
+  O7.01 circles).
 
 Estimated / reconstructed (not dimensioned in the drawing): the flange band
 height (10 mm), the bottom chamfer and tip fillets, the grommet and notch
-diameters, and the counterbore depths. The body/ear outline, all hole
-pattern pitches and the corner radius come from the drawing to within ~0.5 mm.
+depths, and the counterbore depths. Body/ear outline, all hole pattern pitches,
+the corner radius and the plate-screw diameters (O0.086 / O0.250 in, which
+also calibrate the drawing scale) are from the drawing; the undimensioned
+diameters - mounting holes 3/16 in, grommets O10 / O17, centre O4.4 / O7.0 -
+are scaled from the drawn circles to within ~0.05 mm.
 
 ## Connector variants
 

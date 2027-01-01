@@ -58,6 +58,23 @@ def test_plate_screw_centres():
     assert (9.525, 57.15) in pts
 
 
+def test_flange_hole_sizes_match_drawing_callouts():
+    # dimensioned on the drawing: O0.086 in I.D. / O0.250 in O.D., 8 places
+    assert abs(SPEC.plate_screw_hole_dia_mm - 0.086 * 25.4) < 1e-9
+    assert abs(SPEC.plate_screw_cbore_dia_mm - 0.250 * 25.4) < 1e-9
+    assert len(SPEC.plate_screw_centers) == 8
+    # mounting hole pattern is dimensioned 10.75 x 4.0 in on centre; hole scaled 3/16 in
+    assert abs(SPEC.mount_pitch_x_mm - 10.75 * 25.4) < 1e-9
+    assert abs(SPEC.mount_pitch_y_mm - 4.0 * 25.4) < 1e-9
+    assert abs(SPEC.mount_hole_dia_mm - 0.1875 * 25.4) < 1e-9
+    # grommet rows dimensioned 2.585 in; columns 4.585 in; 6 places
+    assert len(SPEC.grommet_centers) == 6
+    for x, y in SPEC.grommet_centers:
+        assert abs(abs(y) - 2.585 * 25.4) < 1e-9
+        assert abs(x) in (0.0,) or abs(abs(x) - 4.585 * 25.4) < 1e-9
+    assert SPEC.centre_hole_dia_mm < SPEC.centre_hole_cbore_dia_mm
+
+
 def test_integrated_flange_ears_are_part_of_the_bottom():
     assert SPEC.body_length_mm + 2 * SPEC.flange_ear_length_mm == SPEC.length_mm
     assert SPEC.flange_ear_length_mm == 16.0

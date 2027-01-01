@@ -96,30 +96,32 @@ class ControllerSpec:
     flange_bottom_chamfer_mm: float = 1.0
     flange_ear_fillet_mm: float = 2.0
 
-    # 4 corner mounting holes, 10.75 x 4.0 in on centre (+-5.375, +-2.0 in)
+    # 4 mounting holes, 10.75 x 4.0 in on centre (+-5.375, +-2.0 in); hole size
+    # scaled from the drawing: O4.78 mm = 3/16 in (0.1875 in)
     mount_pitch_x_mm: float = 10.75 * IN  # 273.05
     mount_pitch_y_mm: float = 4.0 * IN  # 101.6
-    mount_hole_dia_mm: float = 5.0
+    mount_hole_dia_mm: float = 0.1875 * IN  # 4.7625
 
     # 6 grommets / rubber feet: 4 corner at +-4.585, +-2.585 in + 2 mid at 0, +-2.585 in
+    # (drawing circles: pad O17, body O10, centre hole O5; scaled from the drawing)
     grommet_x_mm: float = 4.585 * IN  # 116.459
     grommet_y_mm: float = 2.585 * IN  # 65.659
     grommet_hole_dia_mm: float = 10.0
-    grommet_counterbore_dia_mm: float = 16.0
+    grommet_counterbore_dia_mm: float = 17.0
     grommet_counterbore_depth_mm: float = 1.2
     grommet_notch_width_mm: float = 3.0  # 45 deg corner notch on the 4 corner grommets
     grommet_notch_length_mm: float = 12.0
 
-    # 8 base-plate screws: O0.086 in I.D. / O0.250 in O.D. countersunk heads
+    # 8 base-plate screws: dimensioned O0.086 in I.D. / O0.250 in O.D. (8 PLACES)
     plate_screw_x_mm: tuple[float, ...] = (4.25 * IN, 0.375 * IN)
     plate_screw_y_mm: tuple[float, ...] = (2.25 * IN,)
     plate_screw_hole_dia_mm: float = 0.086 * IN
     plate_screw_cbore_dia_mm: float = 0.250 * IN
     plate_screw_cbore_depth_mm: float = 1.2
 
-    # centre hole on the centreline
-    centre_hole_dia_mm: float = 4.5
-    centre_hole_cbore_dia_mm: float = 8.0
+    # centre hole on the centreline (scaled from the drawing: O4.37 hole, O7.01 head)
+    centre_hole_dia_mm: float = 4.4
+    centre_hole_cbore_dia_mm: float = 7.0
     centre_hole_cbore_depth_mm: float = 1.2
 
     # --- ventilation (common to all variants) --------------------------------------

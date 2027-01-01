@@ -189,7 +189,7 @@ def check_simxperience_controller(
         FitCheck(
             "mount_holes_10.75x4.0in", ok,
             f"pitch {spec.mount_pitch_x_mm:.2f} x {spec.mount_pitch_y_mm:.2f} mm (10.75 x 4.0 in) on centre, "
-            f"O{spec.mount_hole_dia_mm:g} in the flange ears; probes: " + "; ".join(details),
+            f"O{spec.mount_hole_dia_mm:.2f} (3/16 in) in the flange ears; probes: " + "; ".join(details),
         )
     )
 
@@ -197,9 +197,9 @@ def check_simxperience_controller(
     ok = True
     for cx, cy in spec.grommet_centers:
         s_hole = _state(shell, cx, cy, zc)
-        s_cb = _state(shell, cx, cy - 6.5, 0.6)       # inside O16 x 1.2 counterbore from below
-        s_cb_out = _state(shell, cx, cy - 9.5, 0.6)   # material outside the counterbore
-        s_deep = _state(shell, cx, cy - 6.5, 2.5)     # above the counterbore, inside O10 ring
+        s_cb = _state(shell, cx, cy - 7.0, 0.6)       # inside O17 x 1.2 counterbore from below
+        s_cb_out = _state(shell, cx, cy - 10.0, 0.6)  # material outside the counterbore
+        s_deep = _state(shell, cx, cy - 6.5, 2.5)     # above the counterbore, inside O10 bore ring
         if not (s_hole == "out" and s_cb == "out" and s_cb_out == "in" and s_deep == "in"):
             ok = False
     # 4 corner notches (45 deg toward the corners) + mid grommets without notch
@@ -215,17 +215,17 @@ def check_simxperience_controller(
             ok = False
         if _state(shell, x + 2.5, y, 0.6) != "out" or _state(shell, x + 2.5, y, 2.5) != "in":
             ok = False
-    # centre hole (O4.5 + O8 counterbore)
-    if _state(shell, 0.0, 0.0, zc) != "out" or _state(shell, 0.0, 5.0, zc) != "in":
+    # centre hole (O4.4 + O7.0 counterbore)
+    if _state(shell, 0.0, 0.0, zc) != "out" or _state(shell, 0.0, 4.0, zc) != "in":
         ok = False
-    if _state(shell, 3.0, 0.0, 0.6) != "out" or _state(shell, 3.0, 0.0, 2.5) != "in":
+    if _state(shell, 2.8, 0.0, 0.6) != "out" or _state(shell, 2.8, 0.0, 2.5) != "in":
         ok = False
     checks.append(
         FitCheck(
             "flange_underside_grommets_screws", ok,
-            "6 grommets O10 + O16 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, "
-            "4 corner notches; 8 plate screws O2.2 + O6.35 counterbore at (+-4.25, +-2.25) and "
-            "(+-0.375, +-2.25) in; centre hole O4.5 + O8 counterbore",
+            "6 grommets O10 + O17 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, "
+            "4 corner notches; 8 plate screws O0.086 in (2.184) + O0.250 in (6.35) counterbore at "
+            "(+-4.25, +-2.25) and (+-0.375, +-2.25) in; centre hole O4.4 + O7.0 counterbore",
         )
     )
 

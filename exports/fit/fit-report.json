@@ -16,12 +16,12 @@
           "ok": true
         },
         {
-          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre, O5 in the flange ears; probes: (-136.53,-50.80):out/in/in; (136.53,-50.80):out/in/in; (-136.53,50.80):out/in/in; (136.53,50.80):out/in/in",
+          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre, O4.76 (3/16 in) in the flange ears; probes: (-136.53,-50.80):out/in/in; (136.53,-50.80):out/in/in; (-136.53,50.80):out/in/in; (136.53,50.80):out/in/in",
           "name": "mount_holes_10.75x4.0in",
           "ok": true
         },
         {
-          "detail": "6 grommets O10 + O16 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, 4 corner notches; 8 plate screws O2.2 + O6.35 counterbore at (+-4.25, +-2.25) and (+-0.375, +-2.25) in; centre hole O4.5 + O8 counterbore",
+          "detail": "6 grommets O10 + O17 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, 4 corner notches; 8 plate screws O0.086 in (2.184) + O0.250 in (6.35) counterbore at (+-4.25, +-2.25) and (+-0.375, +-2.25) in; centre hole O4.4 + O7.0 counterbore",
           "name": "flange_underside_grommets_screws",
           "ok": true
         },
@@ -172,9 +172,9 @@
             ]
           ],
           "grommet_counterbore_depth_mm": 1.2,
-          "grommet_counterbore_dia_mm": 16.0,
+          "grommet_counterbore_dia_mm": 17.0,
           "grommet_hole_dia_mm": 10.0,
-          "hole_dia_mm": 5.0,
+          "hole_dia_mm": 4.762499999999999,
           "pitch_in": [
             10.75,
             4.0
@@ -238,12 +238,12 @@
           "ok": true
         },
         {
-          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre, O5 in the flange ears; probes: (-136.53,-50.80):out/in/in; (136.53,-50.80):out/in/in; (-136.53,50.80):out/in/in; (136.53,50.80):out/in/in",
+          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre, O4.76 (3/16 in) in the flange ears; probes: (-136.53,-50.80):out/in/in; (136.53,-50.80):out/in/in; (-136.53,50.80):out/in/in; (136.53,50.80):out/in/in",
           "name": "mount_holes_10.75x4.0in",
           "ok": true
         },
         {
-          "detail": "6 grommets O10 + O16 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, 4 corner notches; 8 plate screws O2.2 + O6.35 counterbore at (+-4.25, +-2.25) and (+-0.375, +-2.25) in; centre hole O4.5 + O8 counterbore",
+          "detail": "6 grommets O10 + O17 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, 4 corner notches; 8 plate screws O0.086 in (2.184) + O0.250 in (6.35) counterbore at (+-4.25, +-2.25) and (+-0.375, +-2.25) in; centre hole O4.4 + O7.0 counterbore",
           "name": "flange_underside_grommets_screws",
           "ok": true
         },
@@ -394,9 +394,9 @@
             ]
           ],
           "grommet_counterbore_depth_mm": 1.2,
-          "grommet_counterbore_dia_mm": 16.0,
+          "grommet_counterbore_dia_mm": 17.0,
           "grommet_hole_dia_mm": 10.0,
-          "hole_dia_mm": 5.0,
+          "hole_dia_mm": 4.762499999999999,
           "pitch_in": [
             10.75,
             4.0
@@ -460,12 +460,12 @@
           "ok": true
         },
         {
-          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre, O5 in the flange ears; probes: (-136.53,-50.80):out/in/in; (136.53,-50.80):out/in/in; (-136.53,50.80):out/in/in; (136.53,50.80):out/in/in",
+          "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre, O4.76 (3/16 in) in the flange ears; probes: (-136.53,-50.80):out/in/in; (136.53,-50.80):out/in/in; (-136.53,50.80):out/in/in; (136.53,50.80):out/in/in",
           "name": "mount_holes_10.75x4.0in",
           "ok": true
         },
         {
-          "detail": "6 grommets O10 + O16 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, 4 corner notches; 8 plate screws O2.2 + O6.35 counterbore at (+-4.25, +-2.25) and (+-0.375, +-2.25) in; centre hole O4.5 + O8 counterbore",
+          "detail": "6 grommets O10 + O17 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, 4 corner notches; 8 plate screws O0.086 in (2.184) + O0.250 in (6.35) counterbore at (+-4.25, +-2.25) and (+-0.375, +-2.25) in; centre hole O4.4 + O7.0 counterbore",
           "name": "flange_underside_grommets_screws",
           "ok": true
         },
@@ -616,9 +616,9 @@
             ]
           ],
           "grommet_counterbore_depth_mm": 1.2,
-          "grommet_counterbore_dia_mm": 16.0,
+          "grommet_counterbore_dia_mm": 17.0,
           "grommet_hole_dia_mm": 10.0,
-          "hole_dia_mm": 5.0,
+          "hole_dia_mm": 4.762499999999999,
           "pitch_in": [
             10.75,
             4.0

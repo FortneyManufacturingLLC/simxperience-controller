@@ -17,7 +17,7 @@
         80.0
       ],
       "solid_count": 1,
-      "volume_mm3": 3182613.05
+      "volume_mm3": 3182527.5079
     },
     "shell-gbelt": {
       "max_mm": [
@@ -36,7 +36,7 @@
         80.0
       ],
       "solid_count": 1,
-      "volume_mm3": 3180164.0069
+      "volume_mm3": 3180078.4648
     },
     "shell-gseat": {
       "max_mm": [
@@ -55,7 +55,7 @@
         80.0
       ],
       "solid_count": 1,
-      "volume_mm3": 3182604.2795
+      "volume_mm3": 3182518.7374
     }
   },
   "variants": {
@@ -76,7 +76,7 @@
         80.0
       ],
       "solid_count": 1,
-      "volume_mm3": 3182613.05
+      "volume_mm3": 3182527.5079
     },
     "gbelt": {
       "max_mm": [
@@ -95,7 +95,7 @@
         80.0
       ],
       "solid_count": 1,
-      "volume_mm3": 3180164.0069
+      "volume_mm3": 3180078.4648
     },
     "gseat": {
       "max_mm": [
@@ -114,7 +114,7 @@
         80.0
       ],
       "solid_count": 1,
-      "volume_mm3": 3182604.2795
+      "volume_mm3": 3182518.7374
     }
   }
 }

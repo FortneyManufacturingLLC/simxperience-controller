@@ -112,10 +112,10 @@ All dimensions are millimetres.
 | Overall envelope (L x W x H) | **11.4 x 6.2 x 3.1 in = 290 x 156 x 80 mm** | bounding box, exact |
 | Enclosure body | **258 x 156 mm**, R12.5 corners (measured from the flange drawing) | body above the flange, z 10..80 |
 | Integrated mounting flange | bottom band of the enclosure with trapezoidal end ears to 290 x 156 mm overall | flange band z 0..10, 45 deg shoulders tangent to the body corner arcs, tip half-width 54.7 mm |
-| Mounting holes | **10.75 x 4.0 in on centre** (273.05 x 101.6 mm) | 4 x O5.0 holes through the flange ears at (+-136.525, +-50.8) |
-| Grommets / feet | 4 corner at (+-4.585, +-2.585) in + 2 mid at 0, +-2.585 in | O10 holes with O16 x 1.2 counterbores from below; 45 deg notches on the corner ones |
-| Base-plate screws | O0.086 in I.D. / O0.250 in O.D., 8 places | 8 x O2.2 mm holes with O6.35 counterbores at (+-4.25, +-2.25) and (+-0.375, +-2.25) in |
-| Centre hole | on centreline | O4.5 hole with O8 counterbore at (0, 0) |
+| Mounting holes | **10.75 x 4.0 in on centre** (273.05 x 101.6 mm) | 4 x O4.76 (3/16 in, scaled) holes through the flange ears at (+-136.525, +-50.8) |
+| Grommets / feet | 4 corner at (+-4.585, +-2.585) in + 2 mid at 0, +-2.585 in | O10 holes with O17 x 1.2 counterbores from below; 45 deg notches on the corner ones |
+| Base-plate screws | **O0.086 in I.D. / O0.250 in O.D.**, 8 places | 8 x O2.184 mm holes with O6.35 counterbores at (+-4.25, +-2.25) and (+-0.375, +-2.25) in |
+| Centre hole | on centreline | O4.4 hole with O7.0 counterbore at (0, 0) |
 | Connector face (-Y) | per variant | AccuForce (USB-B / analog / jacks) or 4 drive ports (GS-5, G-Belt) + 7 common vent slots |
 | End face (-X) | per variant | IEC C14 (all) + motor/encoder (AccuForce), USB-B (GS-5), rocker switch + USB-B (G-Belt) |
 | Top | lid + 6 screws + vents | 0.8 mm recessed 236 x 134 mm lid, 6 screw recesses, 7 graduated vent slots |
