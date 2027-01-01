@@ -1,0 +1,148 @@
+{
+  "case": "simxperience-controller",
+  "checks": [
+    {
+      "detail": "bbox 290.00 x 156.00 x 80.00 mm (drawing 11.4 x 6.2 x 3.1 in = 290 x 156 x 80 mm)",
+      "name": "overall_envelope",
+      "ok": true
+    },
+    {
+      "detail": "pitch 273.05 x 101.60 mm (10.75 x 4.0 in) on centre; probes: (-136.53,-50.80): out/out/in/out/in; (136.53,-50.80): out/out/in/out/in; (-136.53,50.80): out/out/in/out/in; (136.53,50.80): out/out/in/out/in",
+      "name": "mount_holes_10.75x4.0in",
+      "ok": true
+    },
+    {
+      "detail": "8 screw holes at (+-4.25, +-2.25) in and (+-0.375, +-2.25) in + centre hole",
+      "name": "base_plate_screws",
+      "ok": true
+    },
+    {
+      "detail": "recess at z>79.2: centre out, below in, rim in",
+      "name": "lid_recess",
+      "ok": true
+    },
+    {
+      "detail": "usb28@-106=out; usb28@-36=out; analog=out; acc_rect=out; acc_round=out; wall_between=in; wall_above_ports=in",
+      "name": "connector_face_openings",
+      "ok": true
+    },
+    {
+      "detail": "side_vent=out; side_rib=in; top_vent=out; top_web=in",
+      "name": "vent_slots",
+      "ok": true
+    },
+    {
+      "detail": "iec_cavity=out; iec_wall=in; motor_cavity=out; motor_wall=in; encoder=out; encoder_wall=in",
+      "name": "iec_motor_encoder_face",
+      "ok": true
+    }
+  ],
+  "datums_mm": {
+    "connector_face": "Y = -78 (USB-B x2, analog header, accessory jacks, 7 side vents)",
+    "envelope_in": [
+      11.4,
+      6.2,
+      3.1
+    ],
+    "envelope_mm": [
+      290.0,
+      156.0,
+      80.0
+    ],
+    "frame": "X length (-145..145), Y width (-78..78), Z up (0..80); mm",
+    "iec_end_face": "X = -145 (IEC C14 inlet, motor power header, encoder jack)",
+    "lid_screws": [
+      [
+        -139.0,
+        -72.0
+      ],
+      [
+        139.0,
+        -72.0
+      ],
+      [
+        -139.0,
+        72.0
+      ],
+      [
+        139.0,
+        72.0
+      ],
+      [
+        0.0,
+        -73.5
+      ],
+      [
+        0.0,
+        73.5
+      ]
+    ],
+    "mount_holes_in": {
+      "note": "on centre, 4 holes",
+      "pitch": [
+        10.75,
+        4.0
+      ]
+    }
+  },
+  "envelopes_mm": {
+    "connector_face_y": -78.0,
+    "iec_end_face_x": -145.0,
+    "mount_holes": {
+      "centres_xy_mm": [
+        [
+          -136.525,
+          -50.8
+        ],
+        [
+          136.525,
+          -50.8
+        ],
+        [
+          -136.525,
+          50.8
+        ],
+        [
+          136.525,
+          50.8
+        ]
+      ],
+      "counterbore_depth_mm": 1.8,
+      "counterbore_dia_mm": 11.0,
+      "hole_dia_mm": 5.0,
+      "pitch_in": [
+        10.75,
+        4.0
+      ],
+      "pitch_mm": [
+        273.05,
+        101.6
+      ]
+    },
+    "overall": {
+      "max": [
+        145.0,
+        78.0,
+        80.0
+      ],
+      "min": [
+        -145.0,
+        -78.0,
+        0.0
+      ]
+    },
+    "top_lid_recess": {
+      "max": [
+        136.0,
+        69.0,
+        80.0
+      ],
+      "min": [
+        -136.0,
+        -69.0,
+        79.2
+      ]
+    }
+  },
+  "ok": true
+}

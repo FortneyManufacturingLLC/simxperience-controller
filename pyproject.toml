@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "simxperience-controller"
+version = "0.1.0"
+description = "SimXperience controller box open reference CAD (AccuForce / GS-5 / G-Belt enclosure) in build123d"
+requires-python = ">=3.11"
+dependencies = [
+  "fortney-cad @ git+https://github.com/FortneyManufacturingLLC/fortney-cad@v0.1.4",
+]
+
+[dependency-groups]
+dev = [
+  "numpy>=2.4.6",
+  "pygltflib>=1.16.5",
+  "pytest>=8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/simxperience_controller"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

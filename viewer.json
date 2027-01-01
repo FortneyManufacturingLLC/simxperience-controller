@@ -1,0 +1,155 @@
+{
+  "schema": "fortney.hardware-viewer/v1",
+  "page": {
+    "title": "SimXperience Controller - Interactive Reference | FortneyMFG",
+    "eyebrow": [
+      "Open reference",
+      "build123d",
+      "CERN-OHL-S-2.0"
+    ],
+    "kicker": "SIMXPERIENCE / CONTROLLER ENCLOSURE",
+    "heading_html": "SimXperience <span>Controller</span>",
+    "lead_html": "Open reference model of the <strong>SimXperience controller box</strong> &mdash; the enclosure used across the AccuForce (V1/V2), GS-5 G-Seat, G-Belt (AccuMotion) and Stage series. The 290 &times; 156 &times; 80 mm (11.4 &times; 6.2 &times; 3.1 in) envelope and the four 10.75 &times; 4.0 in on-centre mounting holes follow SimXperience's published line drawings; the lid, vents, seams and connector layouts are reconstructed from those drawings &mdash; a planning reference, <strong>not for fabrication</strong>.",
+    "specs": [
+      {
+        "label": "Envelope",
+        "value": "290 &times; 156 &times; 80 mm (11.4 &times; 6.2 &times; 3.1 in)"
+      },
+      {
+        "label": "Mounting holes",
+        "value": "10.75 &times; 4.0 in on centre"
+      },
+      {
+        "label": "Connector face",
+        "value": "2 &times; USB-B &middot; analog header &middot; 3 jacks"
+      },
+      {
+        "label": "End face",
+        "value": "IEC C14 &middot; motor power &middot; encoder"
+      }
+    ],
+    "hints": [
+      "Drag to orbit",
+      "Scroll to zoom",
+      "Pick a preset for the faces"
+    ],
+    "mark_html": "FortneyMFG <span class=\"sep\">/</span> SimXperience Controller",
+    "note_html": "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or endorsed by SimXperience. The 290 &times; 156 &times; 80 mm envelope and the 10.75 &times; 4.0 in mounting pattern are SimXperience's published numbers (Controller Plug Descriptions and Dimensions; Controller Mounting Flange Dimensions). Vent slot lengths, lid details and the unlabelled accessory jacks are this repository's reconstruction from those drawings &mdash; verify before cutting metal. Datums live in <code>simxperience_controller.fit</code>; see <code>docs/PRODUCT_RESEARCH.md</code>.",
+    "count_noun": "bodies visible",
+    "stage_badge": "SimXperience Controller / build123d / open reference"
+  },
+  "controls": [
+    {
+      "id": "show_shell",
+      "type": "checkbox",
+      "label": "Shell - 290 x 156 x 80 mm body, lid recess + screws, vents, IEC / motor / encoder end, USB / analog face, mounting holes",
+      "section": "SimXperience controller - enclosure",
+      "default": true
+    }
+  ],
+  "layers": [
+    {
+      "id": "shell_simxperience_controller",
+      "glb": "models/simxperience-controller.glb",
+      "node": "shell",
+      "when": {
+        "show_shell": true
+      },
+      "explode": 0.0
+    }
+  ],
+  "presets": [
+    {
+      "id": "sx-controller-complete",
+      "label": "Controller - complete (3/4 view)",
+      "description": "The classic SimXperience controller box: 290 x 156 x 80 mm (11.4 x 6.2 x 3.1 in).",
+      "view": "iso",
+      "controls": {
+        "show_shell": true
+      }
+    },
+    {
+      "id": "sx-controller-face",
+      "label": "Connector face - USB, analog, vents",
+      "description": "The -Y long face: hub USB, pedals/analog header, primary USB, accessory jacks and 7 vent slots.",
+      "view": "front",
+      "controls": {
+        "show_shell": true
+      }
+    },
+    {
+      "id": "sx-controller-end",
+      "label": "End face - IEC, motor power, encoder",
+      "description": "The -X end face: IEC C14 inlet, motor power header to the AccuForce base unit, encoder jack.",
+      "view": "end",
+      "controls": {
+        "show_shell": true
+      }
+    },
+    {
+      "id": "sx-controller-top",
+      "label": "Top - lid and vent slots",
+      "description": "The lid recess, 6 lid screws and the graduated top vent slots.",
+      "view": "top",
+      "controls": {
+        "show_shell": true
+      }
+    },
+    {
+      "id": "sx-controller-bottom",
+      "label": "Bottom - mounting holes",
+      "description": "Four mounting holes at 10.75 x 4.0 in on centre, 8 base-plate screws and the centre hole.",
+      "view": "bottom",
+      "controls": {
+        "show_shell": true
+      }
+    },
+    {
+      "id": "sx-controller-back",
+      "label": "Back face",
+      "description": "The plain +Y long face.",
+      "view": "back",
+      "controls": {
+        "show_shell": true
+      }
+    }
+  ],
+  "explode": {
+    "enabled": false
+  },
+  "camera": {
+    "fov": 30,
+    "default_view": "iso",
+    "views": {
+      "end": {
+        "label": "End (IEC)",
+        "theta": -1.57,
+        "phi": 0.22,
+        "zoom": 1.0
+      },
+      "back": {
+        "label": "Back",
+        "theta": 3.14159,
+        "phi": 0.28,
+        "zoom": 1.0
+      }
+    },
+    "view_order": [
+      "iso",
+      "front",
+      "end",
+      "top",
+      "bottom",
+      "back"
+    ],
+    "auto_fit_controls": true,
+    "zoom_min_m": 0.05,
+    "zoom_max_m": 8.0
+  },
+  "build": {
+    "outputs": [
+      "docs/index.html",
+      "exports/simxperience-controller-viewer.html"
+    ]
+  }
+}
