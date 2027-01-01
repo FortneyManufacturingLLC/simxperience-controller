@@ -1,13 +1,7 @@
 [
   {
-    "group": "flange",
-    "name": "Mounting flange / base plate 300 x 162 x 5 mm: 6 grommet holes (10.75 x 4.0 in on centre + 2 mid), corner keyhole slots, 8 base-plate screws, centre hole",
-    "part_key": "flange",
-    "qty": 1
-  },
-  {
     "group": "shell",
-    "name": "SimXperience controller enclosure shell (accuforce) - 290 x 156 x 80 mm, lid, vents, accuforce connector face",
+    "name": "SimXperience controller enclosure (accuforce) - 258 x 156 x 80 mm body on an integrated bottom mounting flange with trapezoidal ears (290 x 156 mm overall, z 0..10), lid, vents, accuforce connector face",
     "part_key": "shell-accuforce",
     "qty": 1
   }

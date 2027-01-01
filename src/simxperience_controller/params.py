@@ -4,22 +4,39 @@
 Units are millimetres unless noted. :class:`ControllerSpec` describes the
 "classic" SimXperience controller enclosure used across the AccuForce
 (V1/V2), GS-5 G-Seat, G-Belt (AccuMotion) and Stage series - the same plastic
-box with product-specific face plates, sitting on a common mounting flange.
+box with product-specific face plates and an integrated mounting flange along
+its bottom.
 
 Variants (``VARIANT_NAMES``):
 
 * ``accuforce`` - AccuForce V1 / V2 controller (SimXperience drawing)
 * ``gseat``     - GS-5 G-Seat controller (4 identical panel ports)
-* ``gbelt``     - G-Belt / AccuMotion controller (2 belt-motor port pairs + power switch)
+* ``gbelt``     - G-Belt / AccuMotion controller (4 drive ports + power switch)
+
+Geometry (from SimXperience's "Controller Mounting Flange Dimensions" drawing,
+which is a bottom view of the enclosure):
+
+* the enclosure body is **258 x 156 mm** with R12.5 corners, rising from the
+  flange top (z 10) to the lid (z 80); overall envelope with the flange ears
+  is **290 x 156 x 80 mm** (11.4 x 6.2 x 3.1 in);
+* the **integrated mounting flange** is the bottom 10 mm of the enclosure
+  (z 0..10). At each end it forms a trapezoidal ear reaching out to x=+-145
+  (290 mm overall, half-width 54.7 mm at the tip, 45 deg shoulders tangent to
+  the R12.5 corner arcs), carrying the mounting holes at
+  **10.75 x 4.0 in on centre** (+-136.525, +-50.8 mm);
+* the underside of the flange carries 6 grommet/feet holes (4 corner at
+  +-4.585, +-2.585 in, concentric with the corner arcs, + 2 mid at
+  0, +-2.585 in; 4 of them with a 45 deg corner notch), 8 base-plate screws
+  at (+-4.25, +-2.25) and (+-0.375, +-2.25) in, and the centre hole.
 
 Model frame (all models): **+X** along the 290 mm length (left -145 .. right
 +145), **+Y** across the 156 mm width (front -78 .. back +78), **+Z** up from
-the enclosure bottom (0 .. 80). The mounting flange sits BELOW that:
-z from ``-flange_thickness_mm`` to 0. Connector/vent face: the **-Y** long
-side; IEC / motor / encoder end: the **-X** end face.
+the bottom face (0 .. 80). Connector/vent face: the **-Y** long side;
+IEC / motor / encoder end: the **-X** end face.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 IN = 25.4
@@ -42,68 +59,76 @@ class ControllerSpec:
     name: str = "SimXperience Controller"
 
     # --- published envelope (SimXperience "Controller Plug Descriptions and Dimensions") ---
-    length_mm: float = 290.0  # 11.4 in
+    length_mm: float = 290.0  # 11.4 in overall, including the flange ears
     width_mm: float = 156.0  # 6.2 in
     height_mm: float = 80.0  # 3.1 in
 
-    # --- reconstructed enclosure detail ------------------------------------------
-    corner_radius_mm: float = 13.0
+    # --- enclosure body above the flange (SimXperience "Controller Mounting Flange Dimensions") ---
+    body_length_mm: float = 258.0  # 2 x 129 mm; ears add 16 mm each end
+    corner_radius_mm: float = 12.5
     top_edge_fillet_mm: float = 2.0
-    bottom_edge_chamfer_mm: float = 1.5
 
     # lid: recessed panel in the top face + 6 lid screws in the rim
-    lid_length_mm: float = 272.0
-    lid_width_mm: float = 138.0
+    lid_length_mm: float = 236.0
+    lid_width_mm: float = 134.0
     lid_radius_mm: float = 8.0
     lid_recess_depth_mm: float = 0.8
     lid_screw_centres: tuple[tuple[float, float], ...] = (
-        (-139.0, -72.0),
-        (139.0, -72.0),
-        (-139.0, 72.0),
-        (139.0, 72.0),
-        (0.0, -73.5),
-        (0.0, 73.5),
+        (-116.0, -65.5),
+        (116.0, -65.5),
+        (-116.0, 65.5),
+        (116.0, 65.5),
+        (0.0, -70.5),
+        (0.0, 70.5),
     )
     lid_screw_recess_dia_mm: float = 6.2
     lid_screw_recess_depth_mm: float = 1.5
 
-    # seams: shallow grooves around the perimeter (base plate joint + lid joint)
-    base_seam_z_mm: float = 10.0
+    # seams: shallow groove around the perimeter (lid joint)
     lid_seam_z_mm: float = 72.5
     seam_depth_mm: float = 0.6
     seam_width_mm: float = 0.8
 
-    # --- mounting flange / base plate (below the enclosure, z = -5 .. 0) ----------
-    # Flange outline 300 x 162 mm (protrudes 5 mm past each end, 3 mm past each side);
-    # mounting holes 10.75 x 4.0 in on centre; 8 plate screws + centre hole.
-    flange_length_mm: float = 300.0
-    flange_width_mm: float = 162.0
-    flange_thickness_mm: float = 5.0
-    flange_corner_radius_mm: float = 16.0
+    # --- integrated mounting flange: bottom of the enclosure, z = 0 .. 10 --------
+    # The flange is flush with the 258 x 156 body on the long sides and forms a
+    # trapezoidal mounting ear at each end (out to x = +-145).
+    flange_height_mm: float = 10.0
+    flange_bottom_chamfer_mm: float = 1.0
+    flange_ear_fillet_mm: float = 2.0
+
+    # 4 corner mounting holes, 10.75 x 4.0 in on centre (+-5.375, +-2.0 in)
     mount_pitch_x_mm: float = 10.75 * IN  # 273.05
     mount_pitch_y_mm: float = 4.0 * IN  # 101.6
+    mount_hole_dia_mm: float = 5.0
+
+    # 6 grommets / rubber feet: 4 corner at +-4.585, +-2.585 in + 2 mid at 0, +-2.585 in
+    grommet_x_mm: float = 4.585 * IN  # 116.459
+    grommet_y_mm: float = 2.585 * IN  # 65.659
     grommet_hole_dia_mm: float = 10.0
     grommet_counterbore_dia_mm: float = 16.0
     grommet_counterbore_depth_mm: float = 1.2
-    grommet_mid_x_mm: float = 0.0  # 2 extra grommets on the centreline at y = +-50.8
-    keyhole_slot_width_mm: float = 5.5  # corner keyhole slots from the 4 corner grommets
-    keyhole_slot_length_mm: float = 17.0
+    grommet_notch_width_mm: float = 3.0  # 45 deg corner notch on the 4 corner grommets
+    grommet_notch_length_mm: float = 12.0
 
+    # 8 base-plate screws: O0.086 in I.D. / O0.250 in O.D. countersunk heads
     plate_screw_x_mm: tuple[float, ...] = (4.25 * IN, 0.375 * IN)
     plate_screw_y_mm: tuple[float, ...] = (2.25 * IN,)
     plate_screw_hole_dia_mm: float = 0.086 * IN
     plate_screw_cbore_dia_mm: float = 0.250 * IN
     plate_screw_cbore_depth_mm: float = 1.2
-    centre_hole_dia_mm: float = 6.0
-    centre_hole_cbore_dia_mm: float = 12.0
+
+    # centre hole on the centreline
+    centre_hole_dia_mm: float = 4.5
+    centre_hole_cbore_dia_mm: float = 8.0
+    centre_hole_cbore_depth_mm: float = 1.2
 
     # --- ventilation (common to all variants) --------------------------------------
-    side_vent_x_mm: tuple[float, ...] = (38.0, 53.0, 68.0, 83.0, 98.0, 113.0, 128.0)
+    side_vent_x_mm: tuple[float, ...] = (20.0, 35.0, 50.0, 65.0, 80.0, 95.0, 110.0)
     side_vent_bottom_z_mm: float = 30.0
     side_vent_top_z_mm: tuple[float, ...] = (46.0, 51.0, 56.0, 60.0, 64.0, 67.0, 70.0)
     side_vent_width_mm: float = 4.6
     side_vent_depth_mm: float = 3.0
-    top_vent_x_mm: tuple[float, ...] = (80.0, 87.5, 95.0, 102.5, 110.0, 117.5, 125.0)
+    top_vent_x_mm: tuple[float, ...] = (50.0, 57.5, 65.0, 72.5, 80.0, 87.5, 95.0)
     top_vent_length_mm: tuple[float, ...] = (18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0)
     top_vent_y_center_mm: float = -15.0
     top_vent_width_mm: float = 4.0
@@ -128,29 +153,25 @@ class ControllerSpec:
     acc_round_dia_mm: float = 6.2
     acc_depth_mm: float = 9.0
 
-    # === GS-5 G-Seat panel layout (reconstructed from the GS-5 Quick Start Guide) ==
-    # 4 identical panel ports; each cable has a smaller 10-pin connector and a larger
-    # latch connector -> each port is a 10-pin header pocket + a larger 2x4 power pocket.
-    gseat_group_x_mm: tuple[float, ...] = (-112.0, -72.0, -32.0, 8.0)
-    gseat_10pin_z_mm: float = 21.0
-    gseat_10pin_size_mm: tuple[float, float] = (26.0, 9.0)
-    gseat_big_z_mm: float = 41.0
-    gseat_big_size_mm: tuple[float, float] = (34.0, 14.0)
-    pair_10pin_pitch_mm: float = 2.54
-    pair_10pin_cols: int = 5
-    pair_10pin_rows: int = 2
-    pair_10pin_dia_mm: float = 1.3
-    pair_big_pitch_mm: float = 4.0
-    pair_big_cols: int = 4
-    pair_big_rows: int = 2
-    pair_big_dia_mm: float = 2.2
-    pair_depth_mm: float = 10.0
-    pair_pin_depth_mm: float = 5.0
-    gseat_end_usb_y_mm: float = -38.0
+    # === GS-5 G-Seat / G-Belt drive-port face =====================================
+    # 4 identical panel ports across the -Y face (GS-5 quick start guide and
+    # SimXperience AccuMotion controller photos): each port is a 10-pin 2x5
+    # header pocket with a narrow latch-slot pocket directly beside it.
+    drive_port_x_mm: tuple[float, ...] = (-82.5, -27.5, 27.5, 82.5)
+    drive_port_z_mm: float = 20.0
+    drive_latch_size_mm: tuple[float, float] = (16.0, 8.0)  # latch slot, left of the pins
+    drive_latch_offset_x_mm: float = -12.0  # relative to the port centre
+    drive_latch_depth_mm: float = 8.0
+    drive_10pin_size_mm: tuple[float, float] = (24.0, 10.0)  # 10-pin header pocket
+    drive_10pin_offset_x_mm: float = 8.0  # relative to the port centre
+    drive_10pin_cols: int = 5
+    drive_10pin_rows: int = 2
+    drive_10pin_pitch_mm: float = 2.54
+    drive_10pin_dia_mm: float = 1.3
+    drive_depth_mm: float = 10.0
+    drive_pin_depth_mm: float = 5.0
 
-    # === G-Belt / AccuMotion panel layout (reconstructed from the G-Belt QSG) =====
-    # 2 motor port pairs (left / right belt), USB to PC, IEC power + rocker switch.
-    gbelt_group_x_mm: tuple[float, ...] = (-88.0, -8.0)
+    gseat_end_usb_y_mm: float = -38.0
     gbelt_end_usb_y_mm: float = -44.0
     rocker_center_y_mm: float = -2.0
     rocker_center_z_mm: float = 42.0
@@ -194,33 +215,66 @@ class ControllerSpec:
     notes: tuple[str, ...] = field(
         default=(
             "Envelope 290 x 156 x 80 mm (11.4 x 6.2 x 3.1 in): SimXperience plug drawing.",
-            "Mounting flange + holes 10.75 x 4.0 in on centre: SimXperience flange drawing "
-            "(applies to AccuForce V1/V2, AccuMotion/G-Belt and GS-5 controllers).",
-            "AccuForce port layout: SimXperience plug drawing. GS-5 (4 panel ports) and "
-            "G-Belt (2 motor pairs + switch) face layouts: reconstructed from the SimXperience "
-            "quick start guides and owner reports - estimated, not vendor drawings.",
+            "Mounting flange, body outline, grommets, plate screws, mounting holes 10.75 x 4.0 in "
+            "on centre: SimXperience flange drawing (applies to AccuForce V1/V2, AccuMotion/G-Belt "
+            "and GS-5 controllers).",
+            "AccuForce port layout: SimXperience plug drawing. The 4-port face of the GS-5 / "
+            "G-Belt (AccuMotion) controller is from the SimXperience quick start guides and "
+            "product photos; exact port sizes/positions and the rocker switch are estimated.",
         )
     )
 
     # --- derived ------------------------------------------------------------------
     @property
-    def flange_z0(self) -> float:
-        return -self.flange_thickness_mm
+    def body_half_length_mm(self) -> float:
+        return self.body_length_mm / 2.0
+
+    @property
+    def flange_ear_length_mm(self) -> float:
+        """How far each flange ear projects past the body (16 mm)."""
+        return (self.length_mm - self.body_length_mm) / 2.0
+
+    @property
+    def flange_shoulder_c(self) -> float:
+        """Diagonal shoulder constant: |x| + |y| = c for the flange ear edges.
+
+        The 45 deg shoulder is tangent to the R corner arc of the body at the
+        corner centre + R/sqrt(2), so the flange ear blends smoothly into the body.
+        """
+        r = self.corner_radius_mm
+        return (
+            (self.body_half_length_mm - r)
+            + (self.width_mm / 2.0 - r)
+            + 2.0 * r / math.sqrt(2.0)
+        )
+
+    @property
+    def flange_tip_half_width_mm(self) -> float:
+        """Half-width of the flange ear at its tip (54.7 mm)."""
+        return self.flange_shoulder_c - self.length_mm / 2.0
 
     @property
     def mount_hole_centers(self) -> tuple[tuple[float, float], ...]:
-        """The four 10.75 x 4.0 in on-centre grommet holes."""
+        """The four 10.75 x 4.0 in on-centre mounting holes in the flange ears."""
         hx, hy = self.mount_pitch_x_mm / 2.0, self.mount_pitch_y_mm / 2.0
         return ((-hx, -hy), (hx, -hy), (-hx, hy), (hx, hy))
 
     @property
+    def corner_grommet_centers(self) -> tuple[tuple[float, float], ...]:
+        """4 corner grommets - concentric with the R corner arcs of the body."""
+        gx, gy = self.grommet_x_mm, self.grommet_y_mm
+        return ((-gx, -gy), (gx, -gy), (-gx, gy), (gx, gy))
+
+    @property
+    def mid_grommet_centers(self) -> tuple[tuple[float, float], ...]:
+        """2 mid grommets on the centreline."""
+        gy = self.grommet_y_mm
+        return ((0.0, -gy), (0.0, gy))
+
+    @property
     def grommet_centers(self) -> tuple[tuple[float, float], ...]:
-        """4 corner mounting grommets + 2 mid grommets on the centreline."""
-        hy = self.mount_pitch_y_mm / 2.0
-        return self.mount_hole_centers + (
-            (self.grommet_mid_x_mm, -hy),
-            (self.grommet_mid_x_mm, hy),
-        )
+        """All 6 grommet / foot holes (4 corner + 2 mid)."""
+        return self.corner_grommet_centers + self.mid_grommet_centers
 
     @property
     def plate_screw_centers(self) -> tuple[tuple[float, float], ...]:

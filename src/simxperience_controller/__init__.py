@@ -19,7 +19,6 @@ Quick start::
 """
 from .body import (
     HEAD_NODES,
-    build_flange,
     build_head_assembly,
     build_head_instances,
     build_shell,
@@ -53,7 +52,6 @@ __all__ = [
     "bom",
     "bom_from_instances",
     "build_assembly",
-    "build_flange",
     "build_head_assembly",
     "build_head_instances",
     "build_instances",

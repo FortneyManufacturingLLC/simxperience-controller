@@ -7,9 +7,10 @@ Run from the repository root:
 
 Writes under ``exports/``:
 
-* ``simxperience-controller-<variant>.step`` - full assembly per variant
-  (accuforce, gseat, gbelt): flange + enclosure shell
-* ``parts/<part-key>.step``   - flange + shell-<variant> (4 files)
+* ``simxperience-controller-<variant>.step`` - full model per variant
+  (accuforce, gseat, gbelt): one solid, the enclosure with its integrated
+  bottom mounting flange and the variant's connector cut-outs
+* ``parts/shell-<variant>.step`` - the 3 unique variant shells
 * ``fit/fit-report.json``     - drawing-spec check report for all variants + datums
 * ``bom.json``, ``metrics.json`` - BOM (accuforce) and geometry metrics
 

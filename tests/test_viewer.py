@@ -93,11 +93,11 @@ def test_exports_exist():
     assert set(fit["variants"]) == set(VARIANTS)
     assert all(case["ok"] for case in fit["variants"].values())
     parts = sorted(p.stem for p in (exports / "parts").glob("*.step"))
-    assert parts == ["flange", "shell-accuforce", "shell-gbelt", "shell-gseat"]
+    assert parts == ["shell-accuforce", "shell-gbelt", "shell-gseat"]
     bom = json.loads((exports / "bom.json").read_text(encoding="utf-8"))
     keys = {row["part_key"]: row for row in bom}
-    assert set(keys) == {"flange", "shell-accuforce"}
+    assert set(keys) == {"shell-accuforce"}
     metrics = json.loads((exports / "metrics.json").read_text(encoding="utf-8"))
     assert set(metrics["variants"]) == set(VARIANTS)
     size = metrics["variants"]["accuforce"]["size_mm"]
-    assert abs(size[0] - 300.0) < 0.01 and abs(size[1] - 162.0) < 0.01 and abs(size[2] - 85.0) < 0.01
+    assert abs(size[0] - 290.0) < 0.01 and abs(size[1] - 156.0) < 0.01 and abs(size[2] - 80.0) < 0.01

@@ -13,10 +13,10 @@ def test_all_fit_checks_pass_for_all_variants(variant_instances):
         assert report.ok, (v, failed)
         assert report.variant == v
         assert {c.name for c in report.checks} == {
-            "enclosure_envelope",
-            "mounting_flange_envelope",
+            "overall_envelope",
+            "body_and_integrated_flange",
             "mount_holes_10.75x4.0in",
-            "flange_grommets_slots_screws",
+            "flange_underside_grommets_screws",
             "lid_recess",
             "connector_face_openings",
             "vent_slots",
@@ -29,16 +29,20 @@ def test_report_to_dict_shape(variant_instances):
     assert payload["ok"] is True
     assert payload["case"] == "simxperience-controller" and payload["variant"] == "gseat"
     assert len(payload["checks"]) == 8
-    assert payload["envelopes_mm"]["overall"]["min"] == [-150.0, -81.0, -5.0]
-    assert payload["envelopes_mm"]["overall"]["max"] == [150.0, 81.0, 80.0]
+    assert payload["envelopes_mm"]["overall"]["min"] == [-145.0, -78.0, 0.0]
+    assert payload["envelopes_mm"]["overall"]["max"] == [145.0, 78.0, 80.0]
 
 
 def test_envelopes():
     env = envelopes(SPEC)
-    assert env["enclosure"]["min"] == [-145.0, -78.0, 0.0]
-    assert env["enclosure"]["max"] == [145.0, 78.0, 80.0]
-    assert env["mounting_flange"]["min"] == [-150.0, -81.0, -5.0]
-    assert env["mounting_flange"]["max"] == [150.0, 81.0, 0.0]
+    assert env["overall"]["min"] == [-145.0, -78.0, 0.0]
+    assert env["overall"]["max"] == [145.0, 78.0, 80.0]
+    assert env["enclosure_body"]["min"] == [-129.0, -78.0, 10.0]
+    assert env["enclosure_body"]["max"] == [129.0, 78.0, 80.0]
+    assert env["mounting_flange"]["min"] == [-145.0, -78.0, 0.0]
+    assert env["mounting_flange"]["max"] == [145.0, 78.0, 10.0]
+    ear = env["flange_ear"]
+    assert ear["tip_x_mm"] == 145.0 and 50.0 < ear["tip_half_width_mm"] < 58.0
     mh = env["mount_holes"]
     assert mh["pitch_mm"] == [273.05, 101.6]
     assert mh["centres_xy_mm"] == [
@@ -49,6 +53,6 @@ def test_envelopes():
     ]
     assert len(mh["grommet_centres_xy_mm"]) == 6
     assert env["connector_face_y"] == -78.0
-    assert env["iec_end_face_x"] == -145.0
+    assert env["iec_end_face_x"] == -129.0
     lid = env["top_lid_recess"]
     assert lid["min"][2] == 79.2 and lid["max"][2] == 80.0

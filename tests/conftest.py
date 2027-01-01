@@ -19,5 +19,5 @@ def variant_assemblies():
 
 
 @pytest.fixture(scope="session")
-def accuforce_parts(variant_instances):
-    return {inst.group: inst.body for inst in variant_instances["accuforce"]}
+def accuforce_shell(variant_instances):
+    return variant_instances["accuforce"][0].body

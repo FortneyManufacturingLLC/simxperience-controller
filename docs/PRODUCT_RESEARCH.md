@@ -13,8 +13,9 @@ documentation says the same enclosure is used for the **AccuForce V1 / V2**
 force-feedback controller, the **GS-5 G-Seat** controller, the **AccuMotion /
 G-Belt** controller and the Stage series controllers. The plastic enclosure,
 lid, vents, mounting flange and cooling are common; the connector face plates
-differ per product. This repository models the enclosure, the mounting flange
-and **three connector variants**: `accuforce`, `gseat`, `gbelt`.
+differ per product. This repository models the enclosure with its integrated
+bottom mounting flange and **three connector variants**: `accuforce`, `gseat`,
+`gbelt`.
 
 ## Published dimensions (SimXperience drawings)
 
@@ -28,15 +29,28 @@ and **three connector variants**: `accuforce`, `gseat`, `gbelt`.
 | Top | lid recess with 6 lid screws in the rim; 7 graduated vent slots |
 
 **Controller Mounting Flange Dimensions** - *"This drawing applies to the
-AccuForce V1, AccuForce V2, AccuMotion (G-Belt) and GS-5 controllers"*:
+AccuForce V1, AccuForce V2, AccuMotion (G-Belt) and GS-5 controllers"*,
+"Mounting holes are 10.75" x 4" on center". The drawing is a **bottom view of
+the enclosure** (mm from the inch callouts):
 
 | Item | Value |
 |---|---|
-| **Mounting holes** | **10.75 x 4.0 in on centre** (273.05 x 101.6 mm), 4 corner grommets |
-| Grommets | 4 corners + 2 mid grommets on the centreline (6 places) |
-| Base-plate screws | O0.086 in I.D. / O0.250 in O.D., 8 places at (+-4.25, +-2.25) in and (+-0.375, +-2.25) in |
-| Centre hole | on centreline |
-| Corner keyhole slots | slot from each corner grommet toward the plate corner |
+| **Enclosure body** | **258 x 156 mm** (x +-129, y +-78), corner radius **12.5 mm** (the 5.375 in callout is half the 10.75 in mounting-hole pitch, to the ear tips) |
+| **Integrated mounting flange** | the bottom band of the enclosure; flush with the body on the long sides, with a **trapezoidal ear at each end** out to x = +-145 (290 mm overall). Tip half-width 54.7 mm; shoulders at 45 deg tangent to the body corner arcs |
+| **Mounting holes** | **10.75 x 4.0 in on centre** (+-5.375, +-2.0 in = +-136.525, +-50.8 mm), 4 places in the flange ears, O ~5 mm |
+| **Grommets / feet** | 6 places: 4 corner at (+-4.585, +-2.585) in = (+-116.46, +-65.66) mm (concentric with the body corner arcs) + 2 mid at (0, +-2.585) in; the 4 corner ones have a 45 deg notch toward the corner |
+| **Base-plate screws** | O0.086 in I.D. / O0.250 in O.D., 8 places at (+-4.25, +-2.25) in and (+-0.375, +-2.25) in = (+-107.95, +-57.15) and (+-9.525, +-57.15) mm |
+| **Centre hole** | on the centreline |
+
+How the drawing was read (pixel measurement of the drawing at 6.90 px/mm):
+the solid rounded rectangle (x +-129.0, y +-78.1, corner radius 12.3 mm) is
+the bottom face of the body; the dashed outline is the flange ear at each end
+(tip at x = +-144.9, half-width 55.7 mm, 45 deg shoulders tangent to the R12.3
+corner arcs - the measured tangency gives a 12.5 mm corner radius). The 4
+corner grommets sit at the corner-arc centres; the 4 mounting holes sit in the
+ears at exactly half the 10.75 x 4.0 in pitch. The "2.585 (3X)" callout is
+three grommets per row; "2.000 (2X)" is the two mounting holes per row;
+"4.585 (2 PLCS)" the two corner-grommet columns.
 
 Sources (linked, not redistributed):
 
@@ -47,58 +61,69 @@ Sources (linked, not redistributed):
 - AccuForce V2 documentation hub:
   <https://www.simxperience.com/slides/accuforce-v2-documentation-2>
 - G-Belt owner review: "This is the classic SimXperience controller box. The same as the GS-5, Stage X and Accuforce."
+- AccuMotion controller photos (150 mm motion starter kit product page):
+  <https://simxperience.com/shop/!/p/simxperience-150mm-motion-starter-kit>
 
-## Mounting flange (bottom)
+## Mounting flange (integrated bottom)
 
-The enclosure sits on a separate round-cornered base plate ("mounting flange")
-that projects slightly beyond the 290 x 156 mm shell. Scaled from the flange
-drawing it is modelled as **300 x 162 x 5 mm** (protrudes 5 mm past each end,
-3 mm past each side, corner radius 16 mm) with:
+The flange is part of the enclosure, not a separate plate: the enclosure is a
+258 x 156 mm rounded box (R12.5 corners) whose bottom 10 mm forms the flange,
+flush along the long sides and flaring into a trapezoidal ear at each end to
+the 290 mm overall length. Modelled as:
 
-- 4 corner **mounting holes/grommets** at 10.75 x 4.0 in on centre (+-136.525,
-  +-50.8 mm) + 2 mid grommets at (0, +-50.8), modelled as O10 through holes
-  with O16 x 1.2 mm counterbores on the underside;
-- corner **keyhole slots** (5.5 mm wide) from the four corner grommets toward
-  the plate corners;
-- 8 **base-plate screw holes** O2.2 mm at (+-107.95, +-57.15) and (+-9.525,
-  +-57.15) mm with O6.35 mm counterbores;
-- the **centre hole** (O6 mm, O12 mm counterbore).
+- body: 258 x 156 mm, z 10..80, R12.5 corners;
+- flange band: z 0..10, plan = body rounded rect + 45 deg ears to x = +-145
+  (tip half-width 54.7 mm, R2 tip corners), 1 mm chamfer on the bottom edge;
+- 4 mounting holes O5.0 through the ears at (+-136.525, +-50.8);
+- 6 grommets O10 through with O16 x 1.2 counterbore from below at
+  (+-116.46, +-65.66) and (0, +-65.66); the 4 corner ones get a 3 x 12 mm
+  notch at 45 deg toward the corner;
+- 8 plate screws O2.2 with O6.35 x 1.2 counterbore at (+-107.95, +-57.15) and
+  (+-9.525, +-57.15);
+- centre hole O4.5 with O8 x 1.2 counterbore.
 
-Estimated (not dimensioned in the drawing): flange thickness (5 mm), exact
-outline (300 x 162 mm) and the keyhole slot width/length.
+Estimated / reconstructed (not dimensioned in the drawing): the flange band
+height (10 mm), the bottom chamfer and tip fillets, the grommet and notch
+diameters, and the counterbore depths. The body/ear outline, all hole
+pattern pitches and the corner radius come from the drawing to within ~0.5 mm.
 
 ## Connector variants
 
 | Variant | Where the cables plug in | Source |
 |---|---|---|
 | `accuforce` (AccuForce V1/V2) | End: IEC + motor power 2x4 + encoder. Face: hub USB, analog 2x5, primary USB, 3 accessory jacks | SimXperience plug drawing (documented) |
-| `gseat` (GS-5 G-Seat) | Face: **4 identical panel ports**, each a 10-pin connector + a larger latch connector. End: IEC + USB-B | Reconstructed - see below |
-| `gbelt` (G-Belt / AccuMotion) | Face: **2 belt-motor port pairs**, each a 10-pin connector + a larger latch connector. End: IEC + rocker power switch + USB-B | Reconstructed - see below |
+| `gseat` (GS-5 G-Seat) | Face: **4 identical drive ports**, each a 10-pin 2x5 header pocket + a narrow latch-slot pocket beside it. End: IEC + USB-B | Reconstructed - see below |
+| `gbelt` (G-Belt / AccuMotion) | Face: **4 identical drive ports** (same as GS-5). End: IEC + rocker power switch + USB-B | Reconstructed - see below |
 
 **GS-5 G-Seat** - the GS-5 Quick Start Guide says to "Connect the 4 cables
 from the GS-5 to the GS-5 Controller with two connectors... take note of the
 10 gold pins on the smaller port" and "plug in the larger connector and make
 sure the clasp at the top locks". SimXperience staff confirm on the forum that
 any GS-5 cable can go to any port (a memory chip in each cable identifies the
-panel). Modelled as 4 identical port groups on the -Y face (a 26 x 9 mm
-10-pin pocket, 2x5 pins at 2.54 mm, under a 34 x 14 mm 2x4 latch-connector
-pocket), plus IEC and USB-B on the -X end face. Port positions, sizes and the
-end-face USB position are estimated.
+panel). Modelled as 4 identical port groups across the -Y face (groups at
+x = -82.5, -27.5, +27.5, +82.5; z = 20 mm): a 16 x 8 mm latch-slot pocket at
+gx - 12 and a 24 x 10 mm 2x5 10-pin header pocket at gx + 8, plus IEC C14 and
+USB-B on the -X end face.
 
 **G-Belt / AccuMotion** - the G-Belt Quick Start Guide says to "Connect the
 USB cable to the PC", "Connect the cables from the G-Belt unit to the
 controller", "Connect the IEC power cord and switch to the controller" and
-"Turn the power switch to the on position". The G-Belt has two motors (left /
-right belt axes) and its cable set has a larger white latch plug and a smaller
-black nub-latch plug (owner forum). Modelled as 2 port groups on the -Y face
-(10-pin pocket + 2x4 latch-connector pocket), plus IEC inlet, rocker power
-switch and USB-B on the -X end face. Port positions and sizes are estimated.
+"Turn the power switch to the on position". SimXperience's product photos of
+the AccuMotion controller (150 mm motion starter kit) clearly show the same
+4-port face: four groups of [dark latch slot | white 2x5 10-pin header] low
+on the -Y face, with the lid vents at the left. Modelled as the same 4 drive
+ports, plus IEC C14, rocker power switch and USB-B on the -X end face.
+
+Port sizes, positions, the rocker switch size and the end-face USB position
+are estimated from those photos and are labelled as such.
 
 ## Reconstructed detail common to all variants
 
-- Corner radius (13 mm), top/bottom edge treatment, perimeter seam positions.
-- Lid recess (8 mm rim, 0.8 mm deep) and the 6 lid screw recesses.
-- Vent slot widths, lengths and positions on the top and connector face.
+- Corner radius (12.5 mm) from the flange drawing; top/bottom edge treatment,
+  tip fillets, lid seam position.
+- Lid recess (236 x 134 mm, 0.8 mm deep) and the 6 lid screw recesses.
+- Vent slot widths, lengths and positions on the top and connector face (the
+  7 side vents are drawn on the AccuForce face; carried over to all variants).
 - Connector cut-out sizes for the AccuForce variant (USB-B bezels 13.5 x
   14.5 mm, analog 2x5 pocket 32 x 12.5 mm, IEC C14 flange/cavity/pin slots,
   motor 2x4 header 32 x 15 mm, encoder 14 x 11 mm).
@@ -116,9 +141,10 @@ switch and USB-B on the -X end face. Port positions and sizes are estimated.
 ## Verification
 
 `simxperience_controller.fit.check_simxperience_controller(variant=...)` runs
-drawing-spec checks against the built geometry: enclosure envelope, mounting
-flange envelope, 10.75 x 4.0 in mounting holes, flange grommets / keyhole
-slots / plate screws, lid recess, connector-face openings, vent slots and the
-IEC end face (per variant). The report for all three variants is written to
+drawing-spec checks against the built geometry: overall envelope, body +
+integrated flange (ears, shoulder chamfers, flush sides), 10.75 x 4.0 in
+mounting holes, underside grommets / notches / plate screws / centre hole, lid
+recess, connector-face openings, vent slots and the IEC end face (per
+variant). The report for all three variants is written to
 `exports/fit/fit-report.json`. Use this model as a planning reference, not a
 certified drawing.

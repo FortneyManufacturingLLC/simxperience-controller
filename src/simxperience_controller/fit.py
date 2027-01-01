@@ -2,9 +2,9 @@
 """Drawing-spec checks and datums for the SimXperience controller reference model.
 
 :func:`envelopes` exposes the boxes and hole patterns a rig or mount design
-needs (enclosure, mounting flange, 10.75 x 4.0 in hole pattern, grommets,
-plate screws). :func:`check_simxperience_controller` checks one variant's
-built geometry against the published drawings.
+needs (overall envelope, enclosure body, integrated mounting flange, 10.75 x
+4.0 in hole pattern, grommets, plate screws). :func:`check_simxperience_controller`
+checks one variant's built geometry against the published drawings.
 """
 from __future__ import annotations
 
@@ -72,13 +72,20 @@ def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> di
 
 
 def envelopes(spec: ControllerSpec = SPEC) -> dict:
-    """Derived boxes in the model frame (X length, Y width, Z up; flange below z=0)."""
+    """Derived boxes in the model frame (X length, Y width, Z up)."""
     L, W, H = spec.length_mm, spec.width_mm, spec.height_mm
-    FL, FW, FT = spec.flange_length_mm, spec.flange_width_mm, spec.flange_thickness_mm
+    BL, FH = spec.body_length_mm, spec.flange_height_mm
     return {
-        "overall": _box(-FL / 2.0, FL / 2.0, -FW / 2.0, FW / 2.0, -FT, H),
-        "enclosure": _box(-L / 2.0, L / 2.0, -W / 2.0, W / 2.0, 0.0, H),
-        "mounting_flange": _box(-FL / 2.0, FL / 2.0, -FW / 2.0, FW / 2.0, -FT, 0.0),
+        "overall": _box(-L / 2.0, L / 2.0, -W / 2.0, W / 2.0, 0.0, H),
+        "enclosure_body": _box(-BL / 2.0, BL / 2.0, -W / 2.0, W / 2.0, FH, H),
+        "mounting_flange": _box(-L / 2.0, L / 2.0, -W / 2.0, W / 2.0, 0.0, FH),
+        "flange_ear": {
+            "tip_x_mm": round(L / 2.0, 3),
+            "tip_half_width_mm": round(spec.flange_tip_half_width_mm, 3),
+            "shoulder": "45 deg, tangent to the R body corner arcs",
+            "note": "integrated bottom band of the enclosure (z 0..flange_height); "
+            "flush with the 258 x 156 body on the long sides, ears reach 290 mm overall",
+        },
         "top_lid_recess": _box(
             -spec.lid_length_mm / 2.0, spec.lid_length_mm / 2.0,
             -spec.lid_width_mm / 2.0, spec.lid_width_mm / 2.0,
@@ -87,6 +94,7 @@ def envelopes(spec: ControllerSpec = SPEC) -> dict:
         "mount_holes": {
             "pitch_mm": [round(spec.mount_pitch_x_mm, 3), round(spec.mount_pitch_y_mm, 3)],
             "pitch_in": [10.75, 4.0],
+            "hole_dia_mm": spec.mount_hole_dia_mm,
             "centres_xy_mm": [[round(x, 3), round(y, 3)] for x, y in spec.mount_hole_centers],
             "grommet_centres_xy_mm": [[round(x, 3), round(y, 3)] for x, y in spec.grommet_centers],
             "grommet_hole_dia_mm": spec.grommet_hole_dia_mm,
@@ -94,20 +102,24 @@ def envelopes(spec: ControllerSpec = SPEC) -> dict:
             "grommet_counterbore_depth_mm": spec.grommet_counterbore_depth_mm,
         },
         "connector_face_y": -W / 2.0,
-        "iec_end_face_x": -L / 2.0,
+        "iec_end_face_x": -BL / 2.0,
     }
 
 
 def _datums(spec: ControllerSpec) -> dict:
     return {
-        "frame": "X length (-145..145), Y width (-78..78), Z up; enclosure z 0..80, flange z -5..0; mm",
-        "enclosure_mm": [spec.length_mm, spec.width_mm, spec.height_mm],
-        "enclosure_in": [11.4, 6.2, 3.1],
-        "flange_mm": [spec.flange_length_mm, spec.flange_width_mm, spec.flange_thickness_mm],
-        "overall_with_flange_mm": [spec.flange_length_mm, spec.flange_width_mm, spec.height_mm + spec.flange_thickness_mm],
-        "mount_holes_in": {"pitch": [10.75, 4.0], "note": "4 corner grommets on centre + 2 mid grommets"},
-        "connector_face": "Y = -78",
-        "iec_end_face": "X = -145",
+        "frame": "X length (-145..145 flange, -129..129 body), Y width (-78..78), Z up 0..80; mm",
+        "overall_mm": [spec.length_mm, spec.width_mm, spec.height_mm],
+        "overall_in": [11.4, 6.2, 3.1],
+        "body_mm": [spec.body_length_mm, spec.width_mm, spec.height_mm - spec.flange_height_mm],
+        "flange_band_mm": [spec.length_mm, spec.width_mm, spec.flange_height_mm],
+        "flange_ear_tip_half_width_mm": round(spec.flange_tip_half_width_mm, 3),
+        "mount_holes_in": {
+            "pitch": [10.75, 4.0],
+            "note": "4 holes in the integrated flange ears + 6 bottom grommets",
+        },
+        "connector_face": "Y = -78 (body x -129..129)",
+        "iec_end_face": "X = -129",
         "lid_screws": [[round(x, 3), round(y, 3)] for x, y in spec.lid_screw_centres],
     }
 
@@ -119,13 +131,12 @@ def check_simxperience_controller(
     if variant not in VARIANTS:
         raise ValueError(f"unknown variant {variant!r}")
     insts = instances if instances is not None else build_instances(spec, variant)
-    by_group = {inst.group: inst.body for inst in insts}
-    shell = by_group["shell"]
-    flange = by_group["flange"]
+    shell = insts[0].body
     L, W, H = spec.length_mm, spec.width_mm, spec.height_mm
+    BL, FH, R = spec.body_length_mm, spec.flange_height_mm, spec.corner_radius_mm
     checks: list[FitCheck] = []
 
-    # --- 1. enclosure envelope ------------------------------------------------------
+    # --- 1. overall envelope (290 x 156 x 80) ----------------------------------------
     bb = shell.bounding_box()
     ok = (
         abs(bb.size.X - L) < 0.05 and abs(bb.size.Y - W) < 0.05 and abs(bb.size.Z - H) < 0.05
@@ -133,130 +144,159 @@ def check_simxperience_controller(
     )
     checks.append(
         FitCheck(
-            "enclosure_envelope", ok,
-            f"shell bbox {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm, z {bb.min.Z:.2f}..{bb.max.Z:.2f} "
+            "overall_envelope", ok,
+            f"bbox {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm, z {bb.min.Z:.2f}..{bb.max.Z:.2f} "
             f"(drawing 11.4 x 6.2 x 3.1 in = {L:g} x {W:g} x {H:g} mm)",
         )
     )
 
-    # --- 2. mounting flange envelope ---------------------------------------------------
-    fb = flange.bounding_box()
-    FT = spec.flange_thickness_mm
-    ok = (
-        abs(fb.size.X - spec.flange_length_mm) < 0.05
-        and abs(fb.size.Y - spec.flange_width_mm) < 0.05
-        and abs(fb.size.Z - FT) < 0.05
-        and abs(fb.min.Z + FT) < 0.01 and abs(fb.max.Z) < 0.01
-    )
+    # --- 2. 258 x 156 body on the integrated bottom mounting flange -------------------
+    probes = [
+        ("body_wall_in", _state(shell, BL / 2.0 - 2.0, 0.0, 40.0), "in"),
+        ("body_above_flange_in", _state(shell, -(BL / 2.0 - 4.0), 60.0, 40.0), "in"),
+        ("corner_in", _state(shell, -(BL / 2.0 - 6.0), W / 2.0 - 8.0, 40.0), "in"),
+        ("corner_out", _state(shell, -(BL / 2.0 - 0.7), W / 2.0 - 0.7, 40.0), "out"),
+        ("flange_ear_in", _state(shell, -(L / 2.0 - 5.0), 0.0, FH / 2.0), "in"),
+        ("flange_ear_tip_in", _state(shell, -(L / 2.0 - 2.0), 50.0, FH / 2.0), "in"),
+        ("above_ear_out", _state(shell, -(L / 2.0 - 5.0), 0.0, FH + 5.0), "out"),
+        ("shoulder_out", _state(shell, -(L / 2.0 - 5.0), 62.0, FH / 2.0), "out"),
+        ("flange_flush_in", _state(shell, BL / 2.0 - 4.0, 60.0, FH / 2.0), "in"),
+        ("body_beyond_flange_out", _state(shell, -(BL / 2.0 + 6.0), 70.0, 40.0), "out"),
+    ]
+    ok = all(s == want for _, s, want in probes)
     checks.append(
         FitCheck(
-            "mounting_flange_envelope", ok,
-            f"flange bbox {fb.size.X:.2f} x {fb.size.Y:.2f} x {fb.size.Z:.2f} mm, z {fb.min.Z:.2f}..{fb.max.Z:.2f} "
-            f"(flange under the enclosure, protruding past the 290 x 156 shell)",
+            "body_and_integrated_flange", ok,
+            f"body {BL:g} x {W:g} mm (z {FH:g}..{H:g}) on an integrated {FH:g} mm bottom flange with "
+            f"trapezoidal end ears to {L:g} mm (tip half-width {spec.flange_tip_half_width_mm:.1f}); "
+            + "; ".join(f"{n}={s}" for n, s, _ in probes),
         )
     )
 
-    # --- 3. mounting holes 10.75 x 4.0 in on centre, through the flange --------------
-    zc = -FT / 2.0
+    # --- 3. mounting holes 10.75 x 4.0 in on centre, through the flange ears ---------
+    zc = FH / 2.0
     ok = True
     details = []
     for cx, cy in spec.mount_hole_centers:
-        s_hole = _state(flange, cx, cy, zc)
-        s_wall = _state(flange, cx + spec.grommet_hole_dia_mm / 2.0 + 1.5, cy, zc)
-        # counterbore from below: r 8 void at z = -FT + 0.6 ; material just outside
-        s_cb_in = _state(flange, cx + 6.5, cy, -FT + 0.6)
-        s_cb_out = _state(flange, cx + 9.5, cy, -FT + 0.6)
-        good = s_hole == "out" and s_wall == "in" and s_cb_in == "out" and s_cb_out == "in"
+        sx = 1.0 if cx > 0 else -1.0
+        s_hole = _state(shell, cx, cy, zc)
+        s_wall = _state(shell, cx - sx * (spec.mount_hole_dia_mm / 2.0 + 1.5), cy, zc)
+        s_tip = _state(shell, cx + sx * (spec.mount_hole_dia_mm / 2.0 + 2.5), cy, zc)
+        good = s_hole == "out" and s_wall == "in" and s_tip == "in"
         ok = ok and good
-        details.append(f"({cx:.2f},{cy:.2f}):{s_hole}/{s_wall}/{s_cb_in}/{s_cb_out}")
+        details.append(f"({cx:.2f},{cy:.2f}):{s_hole}/{s_wall}/{s_tip}")
     checks.append(
         FitCheck(
             "mount_holes_10.75x4.0in", ok,
-            f"pitch {spec.mount_pitch_x_mm:.2f} x {spec.mount_pitch_y_mm:.2f} mm (10.75 x 4.0 in) on centre; probes: "
-            + "; ".join(details),
+            f"pitch {spec.mount_pitch_x_mm:.2f} x {spec.mount_pitch_y_mm:.2f} mm (10.75 x 4.0 in) on centre, "
+            f"O{spec.mount_hole_dia_mm:g} in the flange ears; probes: " + "; ".join(details),
         )
     )
 
-    # --- 4. flange grommets (2 mid), keyhole slots, plate screws, centre hole --------
+    # --- 4. flange underside: grommets, notches, plate screws, centre hole ------------
     ok = True
-    hy = spec.mount_pitch_y_mm / 2.0
-    for gy in (-hy, hy):
-        if _state(flange, 0.0, gy, zc) != "out" or _state(flange, 0.0, gy + 8.0, zc) != "in":
+    for cx, cy in spec.grommet_centers:
+        s_hole = _state(shell, cx, cy, zc)
+        s_cb = _state(shell, cx, cy - 6.5, 0.6)       # inside O16 x 1.2 counterbore from below
+        s_cb_out = _state(shell, cx, cy - 9.5, 0.6)   # material outside the counterbore
+        s_deep = _state(shell, cx, cy - 6.5, 2.5)     # above the counterbore, inside O10 ring
+        if not (s_hole == "out" and s_cb == "out" and s_cb_out == "in" and s_deep == "in"):
             ok = False
-    # corner keyhole slot: a point between the corner grommet and the plate corner is void
-    for cx, cy in spec.mount_hole_centers:
-        sx = 1.0 if cx > 0 else -1.0
-        sy = 1.0 if cy > 0 else -1.0
-        px, py = cx + sx * 8.0, cy + sy * 8.0
-        if _state(flange, px, py, zc) != "out":
+    # 4 corner notches (45 deg toward the corners) + mid grommets without notch
+    d = 8.0 / (2.0 ** 0.5)
+    for cx, cy in spec.corner_grommet_centers:
+        if _state(shell, cx + (d if cx > 0 else -d), cy + (d if cy > 0 else -d), zc) != "out":
             ok = False
+    if _state(shell, 0.0, spec.grommet_y_mm + 7.0, zc) != "in":
+        ok = False
+    # 8 base-plate screws (O2.2 hole, O6.35 counterbore)
     for x, y in spec.plate_screw_centers:
-        if _state(flange, x, y, zc) != "out" or _state(flange, x + 4.0, y, zc) != "in":
+        if _state(shell, x, y, zc) != "out" or _state(shell, x + 4.0, y, zc) != "in":
             ok = False
-    if _state(flange, 0.0, 0.0, zc) != "out" or _state(flange, 0.0, 8.0, zc) != "in":
+        if _state(shell, x + 2.5, y, 0.6) != "out" or _state(shell, x + 2.5, y, 2.5) != "in":
+            ok = False
+    # centre hole (O4.5 + O8 counterbore)
+    if _state(shell, 0.0, 0.0, zc) != "out" or _state(shell, 0.0, 5.0, zc) != "in":
+        ok = False
+    if _state(shell, 3.0, 0.0, 0.6) != "out" or _state(shell, 3.0, 0.0, 2.5) != "in":
         ok = False
     checks.append(
         FitCheck(
-            "flange_grommets_slots_screws", ok,
-            "2 mid grommets at (0, +-50.8); 4 corner keyhole slots; 8 plate screws at (+-4.25, +-2.25) in and "
-            "(+-0.375, +-2.25) in; centre hole",
+            "flange_underside_grommets_screws", ok,
+            "6 grommets O10 + O16 x 1.2 counterbore at (+-4.585, +-2.585) and (0, +-2.585) in, "
+            "4 corner notches; 8 plate screws O2.2 + O6.35 counterbore at (+-4.25, +-2.25) and "
+            "(+-0.375, +-2.25) in; centre hole O4.5 + O8 counterbore",
         )
     )
 
     # --- 5. lid recess on the top face ----------------------------------------------
     s_recess = _state(shell, 0.0, 0.0, H - 0.3)
     s_floor = _state(shell, 0.0, 0.0, H - 1.2)
-    s_rim = _state(shell, L / 2.0 - 4.0, 20.0, H - 0.3)
-    ok = s_recess == "out" and s_floor == "in" and s_rim == "in"
+    s_rim_x = _state(shell, BL / 2.0 - 5.0, 20.0, H - 0.3)
+    s_rim_y = _state(shell, 0.0, W / 2.0 - 4.0, H - 0.3)
+    ok = s_recess == "out" and s_floor == "in" and s_rim_x == "in" and s_rim_y == "in"
     checks.append(
         FitCheck(
             "lid_recess", ok,
-            f"recess at z>{H - spec.lid_recess_depth_mm:.1f}: centre {s_recess}, below {s_floor}, rim {s_rim}",
+            f"recess at z>{H - spec.lid_recess_depth_mm:.1f}: centre {s_recess}, below {s_floor}, "
+            f"rim x {s_rim_x}, rim y {s_rim_y}",
         )
     )
 
     # --- 6. connector face openings (-Y), per variant --------------------------------
     y_face = -W / 2.0
-    tf = (0.5, 1e9)  # probe just inside the face
 
     def front_out(x, z):
         return _state(shell, x, y_face + 0.5, z)
 
     probes = []
     if variant == "accuforce":
+        pz = spec.port_z_mm
         for x in spec.usb_b_x_mm:
-            probes.append((f"usb@{x:g}", front_out(x, spec.port_z_mm)))
-        probes.append(("analog", front_out(spec.analog_x_mm, spec.port_z_mm)))
-        probes.append(("acc_rect", front_out(spec.acc_rect_x_mm[0], spec.port_z_mm)))
-        probes.append(("acc_round", front_out(spec.acc_round_x_mm, spec.port_z_mm)))
-        probes.append(("wall_between", front_out(-51.0, spec.port_z_mm)))
+            probes.append((f"usb@{x:g}", front_out(x, pz), "out"))
+        probes.append(("analog", front_out(spec.analog_x_mm, pz), "out"))
+        for x in spec.acc_rect_x_mm:
+            probes.append((f"acc_rect@{x:g}", front_out(x, pz), "out"))
+        probes.append(("acc_round", front_out(spec.acc_round_x_mm, pz), "out"))
+        probes.append(("wall_between", front_out(-51.0, pz), "in"))
+        probes.append(("wall_above", front_out(-106.0, 60.0), "in"))
     else:
-        groups = spec.gseat_group_x_mm if variant == "gseat" else spec.gbelt_group_x_mm
+        pz = spec.drive_port_z_mm
+        groups = spec.drive_port_x_mm
         for gx in groups:
-            probes.append((f"10pin@{gx:g}", front_out(gx, spec.gseat_10pin_z_mm)))
-            probes.append((f"big@{gx:g}", front_out(gx, spec.gseat_big_z_mm)))
-        probes.append(("wall_above", front_out(groups[0], 62.0)))
-        probes.append(("wall_between", front_out((groups[0] + groups[1]) / 2.0, spec.gseat_big_z_mm)))
-    ok = all(s == "out" for n, s in probes if not n.startswith("wall")) and all(
-        s == "in" for n, s in probes if n.startswith("wall")
-    )
+            probes.append((f"latch@{gx:g}", front_out(gx + spec.drive_latch_offset_x_mm, pz), "out"))
+            probes.append((f"10pin@{gx:g}", front_out(gx + spec.drive_10pin_offset_x_mm, pz), "out"))
+        probes.append(("wall_above", front_out(groups[0] + spec.drive_10pin_offset_x_mm, 50.0), "in"))
+        probes.append(
+            ("wall_between", front_out((groups[0] + groups[1]) / 2.0, pz), "in")
+        )
+    ok = all(s == want for _, s, want in probes)
     checks.append(
-        FitCheck("connector_face_openings", ok, f"[{variant}] " + "; ".join(f"{n}={s}" for n, s in probes))
+        FitCheck(
+            "connector_face_openings", ok,
+            f"[{variant}] " + "; ".join(f"{n}={s}" for n, s, _ in probes),
+        )
     )
 
     # --- 7. side + top vent slots ------------------------------------------------------
     probes = []
     x, top = spec.side_vent_x_mm[3], spec.side_vent_top_z_mm[3]
-    probes.append(("side_vent", _state(shell, x, y_face + 0.5, (spec.side_vent_bottom_z_mm + top) / 2.0), "out"))
-    probes.append(("side_rib", _state(shell, (spec.side_vent_x_mm[3] + spec.side_vent_x_mm[4]) / 2.0, y_face + 0.5, 50.0), "in"))
-    x, ln = spec.top_vent_x_mm[-1], spec.top_vent_length_mm[-1]
+    probes.append(
+        ("side_vent", _state(shell, x, y_face + 0.5, (spec.side_vent_bottom_z_mm + top) / 2.0), "out")
+    )
+    probes.append(
+        ("side_rib", _state(shell, (spec.side_vent_x_mm[3] + spec.side_vent_x_mm[4]) / 2.0, y_face + 0.5, 50.0), "in")
+    )
+    x = spec.top_vent_x_mm[-1]
     probes.append(("top_vent", _state(shell, x, spec.top_vent_y_center_mm, H - 1.0), "out"))
-    probes.append(("top_web", _state(shell, (spec.top_vent_x_mm[-2] + spec.top_vent_x_mm[-1]) / 2.0, spec.top_vent_y_center_mm, H - 1.0), "in"))
+    probes.append(
+        ("top_web", _state(shell, (spec.top_vent_x_mm[-2] + spec.top_vent_x_mm[-1]) / 2.0, spec.top_vent_y_center_mm, H - 1.0), "in")
+    )
     ok = all(s == want for _, s, want in probes)
     checks.append(FitCheck("vent_slots", ok, "; ".join(f"{n}={s}" for n, s, _ in probes)))
 
     # --- 8. end face (-X) openings, per variant ----------------------------------------
-    x_face = -L / 2.0
+    x_face = -BL / 2.0
 
     def end_out(y, z):
         return _state(shell, x_face + 1.0, y, z)
@@ -279,9 +319,10 @@ def check_simxperience_controller(
         ]
     else:
         probes += [
+            ("usb", end_out(spec.gbelt_end_usb_y_mm, spec.port_z_mm), "out"),
+            ("usb_wall", end_out(spec.gbelt_end_usb_y_mm + 14.0, spec.port_z_mm), "in"),
             ("rocker", end_out(spec.rocker_center_y_mm, spec.rocker_center_z_mm), "out"),
             ("rocker_wall", end_out(spec.rocker_center_y_mm, spec.rocker_center_z_mm + 14.0), "in"),
-            ("usb", end_out(spec.gbelt_end_usb_y_mm, spec.port_z_mm), "out"),
         ]
     ok = all(s == want for _, s, want in probes)
     checks.append(

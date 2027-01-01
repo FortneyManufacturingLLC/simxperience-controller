@@ -45,9 +45,9 @@ MANIFEST = ROOT / "viewer.json"
 MATERIAL = ("sx_controller_black_plastic", (0.040, 0.042, 0.048), 0.08, 0.50)
 
 VARIANT_LABEL = {
-    "accuforce": "AccuForce V1 / V2 - IEC + motor power + encoder end, hub / analog / primary USB face",
-    "gseat": "GS-5 G-Seat - 4 identical panel ports (10-pin + latch pair) on the connector face, IEC + USB on the end",
-    "gbelt": "G-Belt (AccuMotion) - 2 belt-motor port pairs on the connector face, IEC + rocker switch + USB on the end",
+    "accuforce": "AccuForce V1 / V2 - IEC + motor power + encoder end; hub / analog / primary USB face",
+    "gseat": "GS-5 G-Seat - 4 identical panel ports (latch slot + 10-pin pair) on the drive face; IEC + USB-B end",
+    "gbelt": "G-Belt (AccuMotion) - 4 drive ports on the drive face; IEC + rocker power switch + USB-B end",
 }
 
 
@@ -195,24 +195,24 @@ def _manifest() -> dict:
 
     presets = [
         preset("accuforce-complete", "AccuForce - complete (3/4 view)",
-               "AccuForce V1/V2: IEC + motor power + encoder end, hub / analog / primary USB face, on the mounting flange.", "accuforce"),
+               "AccuForce V1/V2: IEC + motor power + encoder end, hub / analog / primary USB face, integrated bottom mounting flange.", "accuforce"),
         preset("accuforce-end", "AccuForce - IEC / motor / encoder end",
                "The -X end face of the AccuForce variant.", "accuforce", "end"),
         preset("accuforce-face", "AccuForce - USB / analog face",
-               "The -Y connector face of the AccuForce variant: hub USB, pedals/analog header, primary USB, accessory jacks.", "accuforce", "front"),
+               "The -Y drive face of the AccuForce variant: hub USB, pedals/analog header, primary USB, accessory jacks.", "accuforce", "front"),
         preset("gseat-complete", "GS-5 G-Seat - complete (3/4 view)",
-               "GS-5 G-Seat variant: 4 identical panel ports (10-pin + latch pair) on the connector face, IEC + USB on the end.", "gseat"),
+               "GS-5 G-Seat variant: 4 identical panel ports (latch slot + 10-pin header) on the drive face, IEC + USB-B on the end.", "gseat"),
         preset("gseat-face", "GS-5 G-Seat - panel-port face",
                "The -Y face of the GS-5 variant: 4 interchangeable panel ports.", "gseat", "front"),
         preset("gseat-end", "GS-5 G-Seat - IEC / USB end",
                "The -X end face of the GS-5 variant.", "gseat", "end"),
         preset("gbelt-complete", "G-Belt (AccuMotion) - complete (3/4 view)",
-               "G-Belt variant: 2 belt-motor port pairs on the connector face, IEC + rocker switch + USB on the end.", "gbelt"),
-        preset("gbelt-face", "G-Belt - motor-pair face",
-               "The -Y face of the G-Belt variant: two belt-motor port pairs (black 10-pin + white latch connector).", "gbelt", "front"),
+               "G-Belt variant: 4 drive ports on the drive face, IEC + rocker power switch + USB-B on the end.", "gbelt"),
+        preset("gbelt-face", "G-Belt - drive-port face",
+               "The -Y face of the G-Belt / AccuMotion variant: four drive ports (latch slot + 10-pin header).", "gbelt", "front"),
         preset("gbelt-end", "G-Belt - IEC / switch / USB end",
                "The -X end face of the G-Belt variant: IEC inlet, rocker power switch, USB-B.", "gbelt", "end"),
-        preset("bottom", "Bottom - mounting flange", "Underside: mounting flange, 6 grommet holes (10.75 x 4.0 in on centre + 2 mid), corner keyhole slots, 8 plate screws, centre hole.", "accuforce", "bottom"),
+        preset("bottom", "Bottom - integrated mounting flange", "Underside: integrated bottom flange with trapezoidal ears, 4 mounting holes (10.75 x 4.0 in on centre), 6 grommets, 8 plate screws, centre hole.", "accuforce", "bottom"),
     ]
 
     return {
@@ -225,20 +225,22 @@ def _manifest() -> dict:
             "lead_html": (
                 "Open reference model of the <strong>SimXperience controller box</strong> "
                 "&mdash; the enclosure used across the AccuForce (V1/V2), GS-5 G-Seat and "
-                "G-Belt (AccuMotion) controllers. The 290 &times; 156 &times; 80 mm enclosure "
-                "(11.4 &times; 6.2 &times; 3.1 in) sits on a 300 &times; 162 &times; 5 mm "
-                "mounting flange with 6 grommet holes (10.75 &times; 4.0 in mounting pattern on "
-                "centre). Three connector variants are included: <strong>AccuForce</strong>, "
-                "<strong>GS-5 G-Seat</strong> and <strong>G-Belt</strong>. The envelope, mounting "
-                "pattern and AccuForce port layout follow SimXperience's published drawings; the "
-                "GS-5 / G-Belt face layouts are reconstructed from SimXperience's quick start "
-                "guides and owner reports &mdash; a planning reference, <strong>not for fabrication</strong>."
+                "G-Belt (AccuMotion) controllers. Overall envelope 290 &times; 156 &times; 80 mm "
+                "(11.4 &times; 6.2 &times; 3.1 in): a 258 &times; 156 mm enclosure body on an "
+                "integrated bottom mounting flange whose trapezoidal end ears carry the "
+                "10.75 &times; 4.0 in on-centre mounting holes, with 6 grommets, 8 base-plate "
+                "screws and the centre hole underneath. Three connector variants are included: "
+                "<strong>AccuForce</strong>, <strong>GS-5 G-Seat</strong> and <strong>G-Belt</strong>. "
+                "The envelope, the bottom flange / hole pattern and the AccuForce port layout follow "
+                "SimXperience's published drawings; the GS-5 / G-Belt port face is reconstructed from "
+                "the quick start guides and product photos &mdash; a planning reference, "
+                "<strong>not for fabrication</strong>."
             ),
             "specs": [
-                {"label": "Enclosure", "value": "290 &times; 156 &times; 80 mm (11.4 &times; 6.2 &times; 3.1 in)"},
-                {"label": "Mounting flange", "value": "300 &times; 162 &times; 5 mm &middot; 10.75 &times; 4.0 in pattern"},
+                {"label": "Overall envelope", "value": "290 &times; 156 &times; 80 mm (11.4 &times; 6.2 &times; 3.1 in)"},
+                {"label": "Body / flange", "value": "258 &times; 156 mm body on an integrated 290 &times; 156 mm bottom flange"},
+                {"label": "Mounting holes", "value": "10.75 &times; 4.0 in on centre &middot; 4 in the flange ears"},
                 {"label": "Variants", "value": "AccuForce &middot; GS-5 G-Seat &middot; G-Belt"},
-                {"label": "AccuForce face", "value": "2 &times; USB-B &middot; analog header &middot; 3 jacks"},
             ],
             "hints": [
                 "Drag to orbit",
@@ -248,11 +250,12 @@ def _manifest() -> dict:
             "mark_html": "FortneyMFG <span class=\"sep\">/</span> SimXperience Controller",
             "note_html": (
                 "<strong>Unofficial community reference</strong> &mdash; not affiliated with, sponsored by or "
-                "endorsed by SimXperience. The 290 &times; 156 &times; 80 mm enclosure, the mounting flange "
-                "and the 10.75 &times; 4.0 in hole pattern are SimXperience's published drawings; the AccuForce "
-                "port layout is from the plug drawing. The GS-5 and G-Belt connector layouts, vent slot "
-                "dimensions and lid details are this repository's reconstruction &mdash; verify before cutting "
-                "metal. Datums live in <code>simxperience_controller.fit</code>; see "
+                "endorsed by SimXperience. The 290 &times; 156 &times; 80 mm envelope, the integrated bottom "
+                "mounting flange (body outline, mounting holes at 10.75 &times; 4.0 in, 6 grommets, 8 plate "
+                "screws, centre hole) and the AccuForce port layout are from SimXperience's drawings. "
+                "Grommet / notch detail, lid, vent slots, the 4-port GS-5 / G-Belt drive face and the G-Belt "
+                "rocker switch are this repository's reconstruction &mdash; verify before cutting metal. "
+                "Datums live in <code>simxperience_controller.fit</code>; see "
                 "<code>docs/PRODUCT_RESEARCH.md</code>."
             ),
             "count_noun": "bodies visible",

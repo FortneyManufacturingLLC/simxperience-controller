@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from build123d import Compound
 
-from .body import HEAD_NODES, build_head_assembly, build_head_instances, build_flange, build_shell, part_key
+from .body import build_head_assembly, build_head_instances, build_shell, part_key, HEAD_NODES
 from .geom import AssemblyInstance
 from .params import SPEC, VARIANTS, ControllerSpec
 
@@ -12,13 +12,12 @@ NODES: tuple[str, ...] = HEAD_NODES
 NODE_ORDER: tuple[str, ...] = NODES
 
 PART_NAMES: dict[str, str] = {
-    "flange": "Mounting flange / base plate 300 x 162 x 5 mm: 6 grommet holes (10.75 x 4.0 in "
-    "on centre + 2 mid), corner keyhole slots, 8 base-plate screws, centre hole",
     **{
-        part_key(v): f"SimXperience controller enclosure shell ({v}) - 290 x 156 x 80 mm, lid, vents, "
+        part_key(v): f"SimXperience controller enclosure ({v}) - 258 x 156 x 80 mm body on an integrated "
+        f"bottom mounting flange with trapezoidal ears (290 x 156 mm overall, z 0..10), lid, vents, "
         f"{v} connector face"
         for v in VARIANTS
-    },
+    }
 }
 
 
@@ -38,11 +37,8 @@ def build_assembly(spec: ControllerSpec = SPEC, variant: str = "accuforce") -> C
 
 
 def build_unique_parts(spec: ControllerSpec = SPEC) -> dict[str, object]:
-    """One representative body per unique part key across all variants."""
-    parts: dict[str, object] = {"flange": build_flange(spec)}
-    for v in VARIANTS:
-        parts[part_key(v)] = build_shell(spec, v)
-    return parts
+    """One representative body per unique part key (one shell per variant)."""
+    return {part_key(v): build_shell(spec, v) for v in VARIANTS}
 
 
 def bom_from_instances(instances: list[AssemblyInstance]) -> list[dict]:
